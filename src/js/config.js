@@ -23,8 +23,8 @@ export const REQUEST_TIMEOUT_MS = 45_000;
  */
 export const ROUTES = {
   landing:   { path: '/',                       page: 'landing',   implemented: true,  title: 'Artemis AI' },
-  login:     { path: '/login',                  page: 'login',     implemented: false, title: 'Sign in', phase: '03' },
-  signup:    { path: '/signup',                 page: 'signup',    implemented: false, title: 'Create account', phase: '03' },
+  login:     { path: '/login',                  page: 'login',     implemented: true,  title: 'Sign in' },
+  signup:    { path: '/signup',                 page: 'signup',    implemented: true,  title: 'Create account' },
   dashboard: { path: '/dashboard',              page: 'dashboard', implemented: false, title: 'Command Centre', phase: '04' },
   cyber:     { path: '/dashboard/cyber',        page: 'dashboard', implemented: false, title: 'Cyber Sentinel', phase: '04' },
   safety:    { path: '/dashboard/safety',       page: 'dashboard', implemented: false, title: 'Digital Safety', phase: '04' },

@@ -50,11 +50,14 @@ module, never a runtime that ships before the landing page can paint.
   points (`/`, `/login`, `/signup`) — fast paint, indexable, no shell flash. A
   client-side router within `/dashboard/*`, whose views share an open
   conversation a reload would discard.
-- **Auth** (`src/js/auth.js`): an interface with a development stand-in that
-  refuses to run outside localhost. Phase 03 swaps the body of five methods for
-  real calls; no signature changes, so the dashboard is untouched. Sessions
-  will use an HTTP-only cookie the browser cannot read — which is why the API
-  client already sends credentials and no method returns a token.
+- **Auth** (`src/js/auth.js`): now the real implementation — the Phase 02
+  interface, unchanged in signature, its bodies calling the backend. The
+  session is an HTTP-only cookie the browser's JavaScript cannot read; this
+  module never handles a token. Server-side: salted scrypt hashing, opaque
+  server-looked-up sessions, uniform login failure (anti-enumeration), and
+  validation shared with the client but re-run authoritatively. The stores
+  under it are in-memory and labelled; Phase 09 moves them to a database
+  without touching the auth service.
 - **Components** (`src/components/<name>/`): one folder each, JS beside CSS, so
   a component is a unit you can read or delete whole. The style manifest
   (`src/styles/main.css`) is what makes this work without a bundler.
@@ -117,7 +120,7 @@ A feature is "done" only when it is real. Until then it says what it is.
 
 | Phase | Lands in | Leaves untouched |
 |---|---|---|
-| 03 Auth | `src/js/auth.js`, new `server/routes/auth.js` | the dashboard, the API client |
+| 03 Auth ✓ | `src/js/auth.js`, `server/routes/auth.js`, the auth pages | the dashboard, the landing page |
 | 04 Dashboard | `src/pages/dashboard/`, the router's dashboard routes | the landing page, the server |
 | 05 Streaming | `routes/chat.js`, the chat controller, the chat component | the service (already streams), the client state (already models it) |
 | 08 Persistence | `conversationStore.js`, `discoveryService.js` | every caller of them |

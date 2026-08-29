@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Command Centre — Artemis AI</title>
+  <meta name="description" content="Artemis AI — Command Centre.">
+  <meta name="theme-color" content="#050907">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/space-grotesk-400-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/manrope-400-700.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/pages/dashboard/dashboard.css">
+  <script type="module" src="/pages/dashboard/dashboard.js"></script>
+</head>
+
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!--
+    PHASE 03 PLACEHOLDER — this is NOT the Command Centre.
+
+    It exists to prove the authentication loop works end to end: it reads the
+    session via /api/auth/me, greets the signed-in user, and signs them out.
+    The real Command Centre (sidebar, agent switching, chat, security health,
+    discovery) is Phase 04. Nothing here pretends to be that.
+  -->
+  <main class="gate" id="main">
+    <!-- While the session check is in flight. -->
+    <div class="gate__state" data-state="loading" hidden>
+      <p class="mono">Checking your session…</p>
+    </div>
+
+    <!-- When nobody is signed in. The client guards the view; the API guards
+         itself — this is a convenience redirect, not the security boundary. -->
+    <div class="gate__state" data-state="signed-out" hidden>
+      <div class="gate__card">
+        <span class="brand__mark gate__mark" data-graphic="mark-full" aria-hidden="true"></span>
+        <h1 class="gate__title">You're not signed in</h1>
+        <p class="gate__body">The Command Centre needs an account.</p>
+        <div class="gate__actions">
+          <a class="btn btn--primary" href="/login">Sign in</a>
+          <a class="btn btn--secondary" href="/signup">Create account</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Signed in. Proves the whole loop. -->
+    <div class="gate__state" data-state="signed-in" hidden>
+      <div class="gate__card gate__card--wide">
+        <p class="meta">
+          <span class="meta__index">Artemis</span>
+          <span class="meta__rule" aria-hidden="true"></span>
+          Session active
+        </p>
+
+        <h1 class="gate__title">Welcome back, <span data-user-name>explorer</span>.</h1>
+
+        <p class="gate__body">
+          Your account is real and your session is live — you're signed in with an
+          HTTP-only cookie, and this page confirmed it by asking the server who you
+          are. That's the whole of Phase 03 working.
+        </p>
+
+        <div class="gate__notice">
+          <p class="gate__notice-label">Not built yet</p>
+          <p class="gate__notice-body">
+            This is a placeholder, not the Command Centre. The workspace —
+            Cyber Sentinel, Digital Safety, the Lagos Field Guide, your security
+            health and saved discoveries — arrives in Phase 04.
+          </p>
+        </div>
+
+        <dl class="gate__facts">
+          <div><dt class="gate__fact-key">Signed in as</dt><dd class="gate__fact-value" data-user-email>—</dd></div>
+          <div><dt class="gate__fact-key">Member since</dt><dd class="gate__fact-value" data-user-since>—</dd></div>
+          <div><dt class="gate__fact-key">Session</dt><dd class="gate__fact-value gate__fact-value--mint">HTTP-only cookie</dd></div>
+        </dl>
+
+        <div class="gate__actions">
+          <a class="btn btn--secondary" href="/">Back to site</a>
+          <button class="btn btn--ghost" type="button" data-logout>
+            Sign out
+            <svg class="icon icon--sm btn__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

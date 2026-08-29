@@ -1,0 +1,102 @@
+/* ===========================================================================
+   PHASE 03 AUTH GATE (placeholder for the Phase 04 Command Centre)
+   Centred single card. Deliberately spare — this is a proof, not the product.
+   =========================================================================== */
+
+.gate {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(var(--space-6), 5vw, var(--space-9));
+}
+
+.gate__state { width: 100%; display: grid; place-items: center; }
+.gate__state[hidden] { display: none; }
+
+.gate__card {
+  width: 100%;
+  max-width: 520px;
+  display: grid;
+  gap: var(--space-5);
+  padding: clamp(var(--space-6), 4vw, var(--space-8));
+  background-color: var(--surface-raised);
+  border: var(--border-width) solid var(--border-hairline);
+  border-radius: var(--radius-2);
+  text-align: left;
+}
+
+.gate__card--wide { max-width: 620px; }
+
+.gate__mark { width: 48px; height: 48px; color: var(--color-mint); }
+.gate__mark svg { width: 100%; height: 100%; }
+
+.gate__title {
+  font-family: var(--font-display);
+  font-size: var(--text-display-3);
+  font-weight: 500;
+  letter-spacing: var(--tracking-title);
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+
+.gate__body { color: var(--text-secondary); max-width: 52ch; }
+
+.gate__notice {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-left: 2px solid var(--color-acid);
+  background-color: rgb(var(--rgb-acid) / 0.04);
+}
+
+.gate__notice-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-acid);
+}
+
+.gate__notice-body { color: var(--text-secondary); font-size: var(--text-small); }
+
+.gate__facts {
+  display: grid;
+  gap: 0;
+  border-top: var(--border-width) solid var(--border-hairline);
+  margin: 0;
+}
+
+.gate__facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: var(--border-width) solid var(--border-hairline);
+}
+
+.gate__fact-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.gate__fact-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-secondary);
+  text-align: right;
+  word-break: break-word;
+}
+
+.gate__fact-value--mint { color: var(--color-mint); }
+
+.gate__actions {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  flex-wrap: wrap;
+  padding-top: var(--space-2);
+}

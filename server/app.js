@@ -24,8 +24,11 @@ import { logger } from './lib/logger.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import { chatRouter } from './routes/chat.js';
+import { authRouter } from './routes/auth.js';
 import { agentsRouter } from './routes/agents.js';
 import { healthRouter } from './routes/health.js';
+import { cookieParser } from './middleware/cookies.js';
+import { attachUser } from './middleware/authMiddleware.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, '..');
@@ -82,8 +85,17 @@ export function createApp() {
   // -- API ----------------------------------------------------------------
   const api = express.Router();
   api.use(apiLimiter);                 // general ceiling; routes add stricter ones
+
+  // Cookies and session resolution are scoped to the API: page documents and
+  // static assets do not read req.user (the pages hydrate via /api/auth/me),
+  // so there is no reason to parse a cookie or touch the session store on an
+  // image or font request. attachUser never rejects; route guards decide what
+  // requires a signed-in user.
+  api.use(cookieParser);
+  api.use(attachUser);
   api.use('/health', healthRouter);
   api.use('/agents', agentsRouter);
+  api.use('/auth', authRouter);
   api.use('/chat', chatRouter);
   app.use('/api', api);
 
@@ -95,8 +107,15 @@ export function createApp() {
   app.use(express.static(join(ROOT, 'public'), staticOptions));
   app.use(express.static(join(ROOT, 'src'), staticOptions));
 
-  // Landing page for the root. Other page routes are Phase 03+.
+  // Page documents. Each entry point is a real HTML file so it paints without
+  // running a router first (see the routing note in docs/ARCHITECTURE.md).
   app.get('/', (_req, res) => res.sendFile(join(ROOT, 'src', 'index.html')));
+  app.get('/login', (_req, res) => res.sendFile(join(ROOT, 'src', 'pages', 'login', 'login.html')));
+  app.get('/signup', (_req, res) => res.sendFile(join(ROOT, 'src', 'pages', 'signup', 'signup.html')));
+  // /dashboard is a labelled placeholder in this phase — it proves the session
+  // works end to end (greets the signed-in user, signs them out). The real
+  // Command Centre is Phase 04. The client guards it; the API guards itself.
+  app.get(/^\/dashboard(\/.*)?$/, (_req, res) => res.sendFile(join(ROOT, 'src', 'pages', 'dashboard', 'dashboard.html')));
 
   // -- Failures -----------------------------------------------------------
   app.use(notFoundHandler);

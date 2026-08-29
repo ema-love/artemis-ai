@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — Artemis AI</title>
+  <meta name="description" content="Sign in to Artemis AI.">
+  <meta name="theme-color" content="#050907">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/space-grotesk-400-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/manrope-400-700.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/components/field/field.css">
+  <link rel="stylesheet" href="/components/auth-layout/auth-layout.css">
+  <script type="module" src="/pages/login/login.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#auth-form">Skip to form</a>
+  <div class="grain" aria-hidden="true"></div>
+  <main class="auth">
+    <!-- Left: Artemis's visual world -->
+    <section class="auth__world textured" aria-hidden="false">
+      <div class="bloom bloom--mint auth__world-bloom" aria-hidden="true"></div>
+      <div class="auth__instrument" data-graphic="artemis-radar" aria-hidden="true"></div>
+
+      <a class="brand auth__brand" href="/">
+        <span class="brand__mark" data-graphic="mark-compact" aria-hidden="true"></span>
+        <span class="brand__word">Artemis <span class="brand__word-ai">AI</span></span>
+      </a>
+
+      <p class="auth__statement">
+        Know the web.<br>Know your city.<br><span class="accent">Move smarter.</span>
+      </p>
+
+      <div class="auth__world-foot">
+        <span class="disclosure">Preview build v0.2 &middot; Phase 03</span>
+      </div>
+    </section>
+
+    <!-- Right: the form -->
+    <section class="auth__panel">
+      <div class="auth__form-wrap">
+        <header class="auth__heading">
+          <h1 class="auth__title">Welcome back</h1>
+          <p class="auth__sub">Sign in to continue.</p>
+        </header>
+
+        <div class="auth__alert" data-auth-alert role="alert" aria-live="assertive" data-visible="false"></div>
+
+        <form class="auth__form" id="auth-form" data-auth-form novalidate
+              method="post" action="/api/auth/login">
+          <div class="field" data-field>
+            <label class="field__label" for="email">Email address</label>
+            <div class="field__control">
+              <input class="field__input" id="email" name="email" type="email"
+                     autocomplete="email" placeholder="you@example.com" required>
+            </div>
+            <p class="field__error" data-field-error aria-live="polite"></p>
+          </div>
+          <div class="field field--password" data-field>
+            <label class="field__label" for="password">Password</label>
+            <div class="field__control">
+              <input class="field__input" id="password" name="password" type="password"
+                     autocomplete="current-password" required>
+            <button type="button" class="field__toggle" data-password-toggle
+                    aria-pressed="false" aria-label="Show password">
+              <svg class="icon icon--sm icon--on" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/></svg>
+              <svg class="icon icon--sm icon--off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.8 2.8M9.4 5.9A9.3 9.3 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a15.8 15.8 0 0 1-3 3.6M6.1 7.3A15.6 15.6 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 2.7-.4"/></svg>
+            </button>
+            </div>
+            <p class="field__error" data-field-error aria-live="polite"></p>
+          </div>
+          <button class="btn btn--primary btn--block auth__submit" type="submit"
+                  data-auth-submit data-loading="false">
+            <span class="btn__idle">Sign in</span>
+            <span class="btn__busy"><span class="spinner" aria-hidden="true"></span>Sign in…</span>
+          </button>
+        </form>
+
+        <p class="auth__foot">
+          Don't have an account? <a class="auth__link" href="/signup">Create one</a>
+        </p>
+        <p class="auth__disclosure">
+          <span class="disclosure">Demo accounts &middot; not stored after restart</span>
+        </p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

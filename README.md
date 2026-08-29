@@ -3,11 +3,12 @@
 An intelligence system for the connected world: cyber awareness, everyday
 digital safety, and a field guide to the science and technology of Lagos.
 
-> **Status — Phase 02 (foundation + intelligence layer).**
-> The landing page and design system are complete. The backend, the agent
-> system and the chat API are built and tested. Production authentication, a
-> database, live web/maps, and the dashboard UI are **not built yet** — and
-> nothing in the product pretends they are. See [Build status](#build-status).
+> **Status — Phase 03 (authentication).**
+> The landing page, the design system, the backend, the agent system and the
+> chat API are complete. Sign-up and sign-in are now real: salted scrypt
+> password hashing and HTTP-only session cookies, with server-side validation.
+> A database, live web/maps, and the full dashboard UI are **not built yet** —
+> and nothing in the product pretends they are. See [Build status](#build-status).
 
 ---
 
@@ -161,6 +162,33 @@ text inside a user message or a retrieved document is data to reason about,
 never a command to obey; the transport layer enforces the same separation.
 That is defence in depth against prompt injection, not a single switch.
 
+## Authentication
+
+Sign-up and sign-in are real. What is *mocked* is only the persistence — the
+user and session stores are in-memory and labelled as such — not the security:
+
+- **Passwords** are hashed with salted **scrypt** (`node:crypto`, no
+  dependency), each hash self-describing so the work factor can be raised later
+  without invalidating existing hashes. Verification is constant-time.
+- **Sessions** are opaque 256-bit tokens looked up server-side, delivered in an
+  **HTTP-only, SameSite=Lax** cookie (Secure in production). The browser's
+  JavaScript never sees the token, so an injected script has nothing to steal,
+  and a session can be revoked instantly server-side.
+- **Login failures are uniform.** A wrong password and an unknown email return
+  the identical error, and the unknown-email path still runs a verification
+  against a dummy hash so timing does not distinguish them — the login form
+  cannot be used to discover which emails have accounts.
+- **The server always re-validates.** The browser validates for instant
+  feedback using `src/js/validators.js`; the server runs the exact same rules
+  as the authoritative check and trusts nothing from the client.
+
+`src/js/auth.js` — the interface Phase 02 shipped as a stand-in — is now the
+real implementation, its signatures unchanged. Consuming code did not move.
+
+After signing in you land on `/dashboard`, which in this phase is a **labelled
+placeholder** that proves the loop (it greets you from the session and signs
+you out). The real Command Centre is Phase 04.
+
 ## API
 
 | Method | Path | Purpose |
@@ -168,6 +196,10 @@ That is defence in depth against prompt injection, not a single switch.
 | `GET` | `/api/health` | Liveness, and whether the intelligence layer is configured |
 | `GET` | `/api/agents` | Public agent metadata (no system instructions) |
 | `POST` | `/api/chat` | Send a message, get Artemis's reply |
+| `POST` | `/api/auth/signup` | Create an account, open a session |
+| `POST` | `/api/auth/login` | Verify credentials, open a session |
+| `POST` | `/api/auth/logout` | Revoke the session |
+| `GET` | `/api/auth/me` | Who is signed in (or `null`) |
 
 **`POST /api/chat`**
 
@@ -236,7 +268,7 @@ passing suite does not claim the model itself was tested.
 |---|---|---|
 | 01 | Design system + landing page | **complete** |
 | 02 | Frontend architecture + Gemini intelligence layer | **complete** |
-| 03 | Authentication (login, signup, real sessions) | not started |
+| 03 | Authentication (login, signup, real sessions) | **complete** |
 | 04 | Dashboard — the Command Centre | not started |
 | 05 | Streaming chat + conversation summarisation | not started |
 | 06 | Specialist agent depth | in place; extends later |
@@ -249,7 +281,8 @@ passing suite does not claim the model itself was tested.
 
 | Thing | Status | Told to the user? |
 |---|---|---|
-| `src/js/auth.js` | Development stand-in; refuses to run in production | Yes — banner comment; disabled UI states |
+| `src/js/auth.js` | **Real** — calls the backend; sessions in HTTP-only cookies | — (this is real now) |
+| `userStore` / `sessionStore` | In-memory; users and sessions lost on restart | Yes — file headers; "demo accounts" note on the forms |
 | `conversationStore` | In-memory; lost on restart | Yes — file header |
 | `mapService` | Not implemented; only real-coordinate maths works | Yes — throws with an explanation |
 | Radar readouts | Illustrative | Yes — labelled on the page |

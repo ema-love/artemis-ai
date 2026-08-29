@@ -134,14 +134,25 @@ export const api = {
       signal,
     }),
 
-  /* -- NOT IMPLEMENTED ----------------------------------------------------
-     Declared so callers can be written against the final shape, and so the
-     gap is visible in code review rather than discovered at runtime. Each
-     throws rather than returning plausible-looking fake data. */
+  /* -- Authentication (Phase 03) -----------------------------------------
+     The session lives in an HTTP-only cookie the browser attaches
+     automatically; these methods never see or return a token. */
 
-  login:  () => notImplemented('login', '03'),
-  signup: () => notImplemented('signup', '03'),
-  logout: () => notImplemented('logout', '03'),
+  signup: ({ name, email, password }) =>
+    request('/auth/signup', { method: 'POST', body: { name, email, password } }),
+
+  login: ({ email, password }) =>
+    request('/auth/login', { method: 'POST', body: { email, password } }),
+
+  logout: () => request('/auth/logout', { method: 'POST' }),
+
+  /** Who is signed in, from the session cookie. { user: null } when nobody is. */
+  me: () => request('/auth/me'),
+
+  /* -- NOT IMPLEMENTED ----------------------------------------------------
+     Declared so callers can be written against the final shape. Each throws
+     rather than returning plausible-looking fake data. */
+
   getProfile:        () => notImplemented('getProfile', '04'),
   getSecurityHealth: () => notImplemented('getSecurityHealth', '04'),
   getDiscoveries:    () => notImplemented('getDiscoveries', '08'),

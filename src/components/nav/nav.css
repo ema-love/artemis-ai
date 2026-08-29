@@ -125,8 +125,17 @@
   flex: 0 0 auto;
 }
 
-.nav__cta { display: none; }
-@media (min-width: 640px) { .nav__cta { display: inline-flex; } }
+.nav__cta,
+.nav__signin { display: none; }
+
+/* Both auth actions appear together once there is room; below that the drawer
+   carries them. */
+@media (min-width: 640px) {
+  .nav__cta { display: inline-flex; }
+}
+@media (min-width: 860px) {
+  .nav__signin { display: inline-flex; }
+}
 
 /* -- Drawer trigger ------------------------------------------------------- */
 .nav__toggle {

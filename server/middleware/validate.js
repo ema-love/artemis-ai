@@ -61,3 +61,27 @@ export function validateChatRequest(req, _res, next) {
   };
   next();
 }
+
+/**
+ * Validate a sign-up request body: name, email, password.
+ * Shape-and-size only; the auth service re-runs the same shared rules as the
+ * authoritative check, so this is the fast, friendly first gate.
+ */
+export function validateSignupRequest(req, _res, next) {
+  const { name, email, password } = req.body ?? {};
+  if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+    return next(badRequest('Name, email and password are required.'));
+  }
+  req.credentials = { name, email, password };
+  next();
+}
+
+/** Validate a sign-in request body: email, password. */
+export function validateLoginRequest(req, _res, next) {
+  const { email, password } = req.body ?? {};
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return next(badRequest('Email and password are required.'));
+  }
+  req.credentials = { email, password };
+  next();
+}

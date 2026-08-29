@@ -42,7 +42,8 @@
       </nav>
 
       <div class="nav__actions">
-        <a class="btn btn--primary btn--sm nav__cta" href="#enter">Enter Artemis</a>
+        <a class="btn btn--secondary btn--sm nav__signin" href="/login" data-router-ignore>Sign in</a>
+        <a class="btn btn--primary btn--sm nav__cta" href="/signup" data-router-ignore>Enter Artemis</a>
         <button class="nav__toggle" type="button"
                 data-nav-toggle aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
           <span class="nav__toggle-bar" aria-hidden="true"></span>
@@ -62,7 +63,8 @@
           <a class="drawer__link" href="#safety"><span class="drawer__index">04</span>Safety</a>
         </nav>
         <div class="drawer__foot">
-          <a class="btn btn--primary btn--block" href="#enter">Enter Artemis</a>
+          <a class="btn btn--primary btn--block" href="/signup" data-router-ignore>Enter Artemis</a>
+          <a class="btn btn--secondary btn--block" href="/login" data-router-ignore>Sign in</a>
           <p class="mono mono--sm">Lagos / NG &middot; 6.5244&deg; N, 3.3792&deg; E</p>
         </div>
       </div>
@@ -119,7 +121,7 @@
           </p>
 
           <div class="hero__actions" data-reveal style="--reveal-delay:180ms">
-            <a class="btn btn--primary" href="#enter">Enter Artemis</a>
+            <a class="btn btn--primary" href="/signup" data-router-ignore>Enter Artemis</a>
             <a class="btn btn--secondary" href="#field-guide">
               Open Field Guide
               <svg class="icon icon--sm btn__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -807,17 +809,12 @@
         </p>
 
         <div class="cta__actions">
-          <button class="btn btn--primary" type="button"
-                  data-pending="02" data-pending-status="[data-pending-status]">
-            Enter Artemis
-          </button>
-          <a class="btn btn--secondary" href="#field-guide">Open Field Guide</a>
+          <a class="btn btn--primary" href="/signup" data-router-ignore>Create your account</a>
+          <a class="btn btn--secondary" href="/login" data-router-ignore>Sign in</a>
         </div>
 
-        <p class="cta__status" role="status" aria-live="polite" data-pending-status></p>
-
         <p class="disclosure">
-          Preview build v0.1 &middot; Phase 01 of 08 &middot; authentication ships in Phase 02
+          Preview build v0.2 &middot; accounts are demo accounts &mdash; not stored after a restart
         </p>
       </div>
     </section>
@@ -861,7 +858,7 @@
           <div class="footer__links">
             <a class="footer__link" href="#why">Commitments</a>
             <a class="footer__link" href="#hero">Overview</a>
-            <a class="footer__link" href="#enter">Enter Artemis</a>
+            <a class="footer__link" href="/signup">Enter Artemis</a>
           </div>
         </nav>
       </div>

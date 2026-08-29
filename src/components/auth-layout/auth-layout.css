@@ -1,0 +1,199 @@
+/* ===========================================================================
+   AUTH LAYOUT
+   The split from the design spec: Artemis's visual world on the left, a very
+   clean form on the right. On a phone the visual world becomes a compact band
+   above the form rather than disappearing.
+   =========================================================================== */
+
+.auth {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 900px) {
+  .auth { grid-template-columns: 1.05fr 1fr; }
+}
+
+/* -- Left: the visual world ----------------------------------------------- */
+.auth__world {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--surface-raised);
+  border-bottom: var(--border-width) solid var(--border-hairline);
+  padding: clamp(var(--space-6), 4vw, var(--space-9));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-7);
+  min-height: 240px;
+}
+
+@media (min-width: 900px) {
+  .auth__world { border-bottom: 0; border-right: var(--border-width) solid var(--border-hairline); }
+}
+
+.auth__world-bloom {
+  width: min(680px, 90%);
+  height: min(680px, 90%);
+  top: 20%;
+  left: -20%;
+}
+
+.auth__brand { position: relative; z-index: 1; }
+
+/* The instrument sits behind the words, large and calm. Reused radar graphic,
+   scaled down and pinned. Decorative — hidden from assistive tech by the SVG. */
+.auth__instrument {
+  position: absolute;
+  z-index: 0;
+  right: clamp(-140px, -6vw, -40px);
+  top: 50%;
+  translate: 0 -50%;
+  width: min(560px, 80%);
+  aspect-ratio: 1;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  .auth__instrument { opacity: 0.4; right: -30%; }
+}
+
+.auth__statement {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  max-width: 16ch;
+}
+
+.auth__statement .accent { color: var(--color-mint); }
+
+.auth__world-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 899px) {
+  /* On a phone the visual world is a compact band; drop the tall furniture. */
+  .auth__statement { display: none; }
+  .auth__world-foot { display: none; }
+  .auth__world { min-height: 132px; justify-content: center; padding-block: var(--space-6); }
+}
+
+/* -- Right: the form ------------------------------------------------------ */
+.auth__panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(var(--space-6), 5vw, var(--space-9));
+  background-color: var(--surface-base);
+}
+
+.auth__form-wrap {
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+  display: grid;
+  gap: var(--space-6);
+}
+
+.auth__heading { display: grid; gap: var(--space-3); }
+
+.auth__title {
+  font-family: var(--font-display);
+  font-size: var(--text-display-3);
+  font-weight: 500;
+  letter-spacing: var(--tracking-title);
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+
+.auth__sub { color: var(--text-secondary); max-width: 46ch; }
+
+.auth__form { display: grid; gap: var(--space-5); }
+
+.auth__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.auth__link {
+  color: var(--color-mint);
+  font-size: var(--text-small);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(var(--rgb-mint) / 0.4);
+  transition: text-decoration-color var(--dur-fast) var(--ease-out);
+}
+
+.auth__link:hover { text-decoration-color: var(--color-mint); }
+
+/* Form-level error: a failure that is not tied to one field (bad credentials,
+   the server being unreachable). role=alert so it is announced. */
+.auth__alert {
+  display: none;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid rgb(var(--rgb-coral) / 0.4);
+  border-radius: var(--radius-1);
+  background-color: rgb(var(--rgb-coral) / 0.06);
+  color: var(--text-primary);
+  font-size: var(--text-small);
+}
+
+.auth__alert[data-visible="true"] { display: flex; }
+
+.auth__alert::before {
+  content: "";
+  flex: 0 0 auto;
+  width: var(--space-3);
+  height: var(--space-3);
+  margin-top: 0.3em;
+  border-radius: var(--radius-circle);
+  background-color: var(--color-coral);
+}
+
+.auth__foot {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+}
+
+.auth__disclosure {
+  margin-top: var(--space-2);
+  justify-content: center;
+  display: flex;
+}
+
+/* The submit button shows a working state; its label swaps via data-loading. */
+.auth__submit[data-loading="true"] { pointer-events: none; opacity: 0.85; }
+.auth__submit .btn__idle { display: inline; }
+.auth__submit .btn__busy { display: none; }
+.auth__submit[data-loading="true"] .btn__idle { display: none; }
+.auth__submit[data-loading="true"] .btn__busy { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+/* Small inline spinner for the busy state. */
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgb(var(--rgb-ink) / 0.3);
+  border-top-color: var(--color-ink);
+  border-radius: var(--radius-circle);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinner { animation: spin 0.7s linear infinite; }
+}

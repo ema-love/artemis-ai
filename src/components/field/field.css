@@ -1,0 +1,96 @@
+/* ===========================================================================
+   FORM FIELD
+   Label above, input, an error line reserved beneath. Password fields carry a
+   visibility toggle inside the input. Belongs to the Artemis universe: mono
+   labels, hairline borders, mint focus.
+   =========================================================================== */
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.field__control { position: relative; }
+
+.field__input {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  min-height: 48px;
+  background-color: var(--surface-inset);
+  border: var(--border-width) solid var(--border-hairline-strong);
+  border-radius: var(--radius-1);
+  color: var(--text-primary);
+  font-size: var(--text-body);
+  transition: border-color var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out);
+}
+
+/* A password field leaves room for the toggle. */
+.field__input[type="password"],
+.field--password .field__input { padding-right: calc(var(--space-8) + var(--space-2)); }
+
+.field__input::placeholder { color: var(--text-muted); }
+
+.field__input:hover { border-color: var(--border-active); }
+
+.field__input:focus-visible {
+  outline: none;                        /* replaced by an explicit ring below */
+  border-color: var(--color-mint);
+  box-shadow: 0 0 0 3px rgb(var(--rgb-mint) / 0.18);
+}
+
+/* Invalid state: coral border, and the message below is what carries meaning —
+   never colour alone. */
+.field[data-invalid] .field__input {
+  border-color: var(--color-coral);
+}
+
+.field[data-invalid] .field__input:focus-visible {
+  box-shadow: 0 0 0 3px rgb(var(--rgb-coral) / 0.20);
+}
+
+.field__error {
+  min-height: 1.2em;                    /* reserved, so showing an error never shifts layout */
+  font-size: var(--text-small);
+  color: var(--color-coral);
+  line-height: 1.2;
+}
+
+/* Password visibility toggle, inside the input on the trailing edge. */
+.field__toggle {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  translate: 0 -50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--text-muted);
+  border-radius: var(--radius-1);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.field__toggle:hover { color: var(--text-primary); }
+.field__toggle:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: -2px; }
+
+/* Eye / eye-off swap driven by aria-pressed, so the icon matches the state. */
+.field__toggle .icon--off { display: none; }
+.field__toggle[aria-pressed="true"] .icon--on { display: none; }
+.field__toggle[aria-pressed="true"] .icon--off { display: block; }
+
+/* Inline label hint (e.g. password requirements). Quieter than the label. */
+.field__hint {
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-mono);
+  text-transform: none;
+}

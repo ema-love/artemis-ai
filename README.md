@@ -3,7 +3,7 @@
 An intelligence system for the connected world: cyber awareness, everyday
 digital safety, and a field guide to the science and technology of Lagos.
 
-> **Status — Phase 06 (the Command Centre).**
+> **Status — Phase 07 (the knowledge base).**
 > Artemis now routes each message through a real pipeline — intent routing, a
 > safety gate, controlled tools, the model, and a response review — behind the
 > same chat API. Authentication (scrypt + HTTP-only sessions), the design
@@ -206,6 +206,38 @@ Agent selection respects a lens the user explicitly picks in the UI; `"auto"`
 lets Artemis route the message herself. A detected crisis overrides the lens to
 the safety specialist regardless.
 
+## The knowledge base (Lagos Field Guide)
+
+Real, sourced, and honest about what it does not know (MP07). Its whole purpose
+is to never invent a Nigerian fact.
+
+- **Curated dataset** — a small set of *stable, well-documented* facts about
+  real places, institutions and concepts (Yaba, Yaba College of Technology
+  est. 1947, University of Lagos est. 1962, the Third Mainland Bridge, NASRDA,
+  the fintech ecosystem, submarine cables). A handful of real records beats a
+  large fictional one.
+- **Honest verification** — every record is `VERIFIED` / `PARTIALLY_VERIFIED` /
+  `NEEDS_REVIEW`, never a bare "verified", and carries at least one source and
+  a *currency caveat*. "Stored in our dataset" is not "verified".
+- **No fabrication, enforced in code** — search returns **empty** when nothing
+  matches (never a padded or invented list), an unknown slug is a **404**, and
+  every factual record must carry a source (tested). Current details — hours,
+  programmes, events — are deliberately absent, because this build has no live
+  source to check them against.
+- **Location-based schema** (`country / region / city`), not Nigeria-hardcoded,
+  so the guide can grow past Lagos. At least one entry (NASRDA, Abuja) is
+  already national — Lagos is not Nigeria.
+- **Wired into Artemis** — the `lagos_discovery` tool now searches this dataset
+  and passes records *with their provenance* to the model, so a Field Guide
+  answer cites what is on file and repeats the caveat rather than implying a
+  live lookup. Verified live: a founding-date question was answered from the
+  curated record, with the tool credited.
+
+The larger MP07 scope — a people database, live events, map routing, the admin
+Atlas — is deferred. People are a supported type but seeded with none: historical
+superlatives are a common source of misinformation, so this build adds none
+rather than risk one.
+
 ## The Command Centre
 
 The authenticated product (MP06). A persistent shell — sidebar, header, mobile
@@ -277,6 +309,10 @@ you out). The real Command Centre is Phase 04.
 | `GET/PATCH` | `/api/profile` | Name, counts, preferences |
 | `GET/PATCH` | `/api/settings` | Preferences + onboarding state |
 | `GET/POST` | `/api/security-health` | The educational safety self-check |
+| `GET` | `/api/discoveries[?category=&q=]` | Curated Field Guide records (public) |
+| `GET` | `/api/discoveries/search?q=` | Search — honest empty when nothing matches |
+| `GET` | `/api/discoveries/:slug` | One discovery with sources + related |
+| `GET` | `/api/field-notes`, `/api/categories` | Field notes; active categories |
 
 **`POST /api/chat`**
 
@@ -349,8 +385,8 @@ passing suite does not claim the model itself was tested.
 | 04 | Dashboard — the Command Centre | **complete** |
 | 05 | Agent orchestration, tools, safety pipeline | **complete** |
 | 06 | Specialist agent depth | in place; extends later |
-| 07 | Knowledge systems, maps, live web search | architected; web search needs a paid key |
-| 08 | Discovery data + persistence | not started |
+| 07 | Field Guide knowledge base (curated, sourced) | **complete** — maps/live search deferred |
+| 08 | Persistence (database) | not started |
 | 09 | Security hardening + production config | foundations in place |
 | 10 | Testing + deployment | foundations in place |
 

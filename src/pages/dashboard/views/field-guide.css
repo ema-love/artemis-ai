@@ -55,3 +55,48 @@
   text-transform: uppercase; color: var(--color-violet); margin-top: var(--space-3); }
 .fnote__source { color: var(--text-muted) !important; font-size: var(--text-small); }
 .fnote__stype { font-family: var(--font-mono); font-size: var(--text-mono-sm); color: var(--color-mint); }
+
+/* -- Phase 07 additions: disclaimer, filters, verification, detail --------- */
+.fg-disclaimer { color: var(--text-muted); font-size: var(--text-small); max-width: 70ch;
+  padding-top: var(--space-3); border-top: var(--border-width) solid var(--border-hairline); }
+
+.fg-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: clamp(var(--space-6), 4vw, var(--space-8)); }
+.fg-filter { padding: var(--space-2) var(--space-4); min-height: 38px;
+  border: var(--border-width) solid var(--border-hairline-strong); border-radius: var(--radius-pill);
+  font-size: var(--text-small); color: var(--text-secondary);
+  transition: border-color var(--dur-fast), color var(--dur-fast), background-color var(--dur-fast); }
+.fg-filter:hover { border-color: var(--border-active); color: var(--text-primary); }
+.fg-filter.is-active { border-color: var(--color-violet); color: var(--text-primary); background: rgb(var(--rgb-violet) / .1); }
+
+.disc__foot { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-1); }
+.disc__loc { font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: var(--tracking-label);
+  text-transform: uppercase; color: var(--text-muted); }
+
+/* Verification badge — colour PLUS text, never colour alone */
+.verify { font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: var(--tracking-label);
+  text-transform: uppercase; padding: 2px var(--space-2); border-radius: var(--radius-1);
+  border: var(--border-width) solid currentColor; cursor: help; }
+.verify--verified { color: var(--color-mint); }
+.verify--partially_verified { color: var(--color-acid); }
+.verify--needs_review { color: var(--text-muted); }
+.verify--archived { color: var(--text-muted); }
+
+.disc__expand { margin-top: var(--space-3); align-self: flex-start; color: var(--color-violet);
+  font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: var(--tracking-label);
+  text-transform: uppercase; display: inline-flex; gap: var(--space-2); }
+.disc__expand:hover { color: var(--text-primary); }
+.disc__detail { margin-top: var(--space-4); padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border-hairline); display: grid; gap: var(--space-4); }
+.disc__long { color: var(--text-secondary); font-size: var(--text-small); }
+.disc__block { display: grid; gap: var(--space-2); }
+.disc__block-label { font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: var(--tracking-label);
+  text-transform: uppercase; color: var(--color-violet); }
+.disc__block p { color: var(--text-secondary); font-size: var(--text-small); }
+.disc__currency { color: var(--text-muted) !important; font-style: italic; }
+.disc__sources { display: grid; gap: var(--space-1); }
+.disc__sources li { color: var(--text-secondary); font-size: var(--text-small); }
+.disc__sources a { color: var(--color-mint); text-underline-offset: 2px; }
+.disc__stype { font-family: var(--font-mono); font-size: var(--text-mono-sm); color: var(--text-muted); }
+.disc__related { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.disc__rel { font-size: var(--text-small); color: var(--text-secondary); padding: 2px var(--space-3);
+  border: var(--border-width) solid var(--border-hairline); border-radius: var(--radius-pill); }

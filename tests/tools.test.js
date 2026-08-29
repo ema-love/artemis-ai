@@ -44,10 +44,14 @@ test('a grounding tool cannot be run as a prefetch tool', async () => {
   assert.equal(out.ok, false);
 });
 
-test('lagos_discovery returns curated data with provenance', async () => {
+test('lagos_discovery returns curated data with provenance and sources', async () => {
   const out = await toolService.run('lagos_discovery', { message: 'tell me about Yaba' });
   assert.equal(out.ok, true);
   assert.ok(out.result.length >= 1);
-  assert.equal(out.result[0].meta.verified, true);
-  assert.match(out.result[0].meta.caveat, /curated|not live/i);
+  // Every returned record carries an honest verification status, a currency
+  // caveat and at least one source — so Artemis can cite, not invent.
+  const first = out.result[0];
+  assert.match(first.verificationStatus, /VERIFIED|PARTIALLY_VERIFIED|NEEDS_REVIEW/);
+  assert.ok(first.currency);
+  assert.ok(Array.isArray(first.sources) && first.sources.length >= 1);
 });

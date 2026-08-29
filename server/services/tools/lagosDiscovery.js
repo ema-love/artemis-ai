@@ -1,39 +1,36 @@
 /**
- * lagos_discovery — lookup over Artemis's curated Lagos data.
+ * lagos_discovery — lookup over Artemis's curated Field Guide dataset.
  *
- * This is CURATED knowledge, not live. Every record it returns carries its
- * provenance (verified flag, source, date), and the orchestrator passes that
- * straight through so Artemis can say "here is what I have on file" rather than
- * implying a live directory lookup. The data currently comes from the same
- * district set the map uses; a real places database swaps in behind this
- * function without changing its shape.
+ * CURATED knowledge, not live. It searches the verified discovery records for
+ * places, institutions and concepts the message mentions, and returns them WITH
+ * their provenance (verification status, sources, currency caveat) so the
+ * orchestrator can pass that straight to the model. Artemis then cites what she
+ * has on file and repeats the caveat, rather than implying a live directory
+ * lookup — and when nothing matches, she gets an empty result and must say so
+ * instead of inventing a place (MP07 §51–53, §81).
  */
 
-import { DISTRICTS } from '../../../src/data/districts.js';
+import { discoveryService } from '../discoveryService.js';
 
-const PROVENANCE = {
-  verified: true,
-  source: 'Curated district reference (approximate centre coordinates)',
-  lastUpdated: '2026-08-29',
-  confidence: 'medium',
-  caveat: 'Curated, not live. Coordinates are approximate district centres; '
-        + 'hours, current tenants and events are not tracked here.',
-};
-
-/** Find districts a message mentions by name. Returns [] when none match. */
-export function lookupDistricts(message) {
-  const text = String(message ?? '').toLowerCase();
-  const hits = DISTRICTS.filter((d) => text.includes(d.name.toLowerCase())
-    || (d.id === 'lagos-lagoon' && text.includes('lagoon'))
-    || (d.id === 'victoria-island' && /\bvi\b/.test(text)));
+/**
+ * Find discoveries relevant to a message. Returns a compact, model-friendly
+ * shape carrying just enough for a grounded, cited answer.
+ */
+export function lookupDiscoveries(message) {
+  const text = String(message ?? '');
+  const hits = discoveryService.search(text, { limit: 4 });
   return hits.map((d) => ({
-    id: d.id,
     name: d.name,
-    tag: d.tag,
-    description: d.body,
-    coordinates: d.coords,
-    meta: PROVENANCE,
+    category: d.category,
+    area: d.location?.area ?? d.location?.city ?? null,
+    coordinates: d.coordinates,
+    summary: d.description,
+    whyItMatters: d.whyItMatters ?? null,
+    verificationStatus: d.verificationStatus,
+    currency: d.currency,
+    sources: (d.sources ?? []).map((s) => ({ title: s.title, publisher: s.publisher ?? null, type: s.type })),
   }));
 }
 
-export const KNOWN_DISTRICTS = DISTRICTS.map((d) => d.name);
+/** Kept for the old districts-based call sites; delegates to the dataset now. */
+export { lookupDiscoveries as lookupDistricts };

@@ -168,8 +168,19 @@ export const api = {
   getSecurityQuestions: () => request('/security-health'),
   runSecurityCheck:     (answers) => request('/security-health', { method: 'POST', body: { answers } }),
 
-  /* -- NOT IMPLEMENTED ---------------------------------------------------- */
-  getDiscoveries: () => notImplemented('getDiscoveries', '07'),
+  /* -- Field Guide (Phase 07) · public, read-only ------------------------- */
+
+  getDiscoveries: ({ category, q } = {}) => {
+    const params = new URLSearchParams();
+    if (category) params.set('category', category);
+    if (q) params.set('q', q);
+    const qs = params.toString();
+    return request(`/discoveries${qs ? `?${qs}` : ''}`);
+  },
+  getDiscovery: (slug) => request(`/discoveries/${slug}`),   // slug is path-shaped, already safe
+  searchDiscoveries: (q) => request(`/discoveries/search?q=${encodeURIComponent(q)}`),
+  getFieldNotes: () => request('/field-notes'),
+  getCategories: () => request('/categories'),
 };
 
 function notImplemented(name, phase) {

@@ -27,6 +27,7 @@ import { chatRouter } from './routes/chat.js';
 import { authRouter } from './routes/auth.js';
 import { dashboardRouter } from './routes/dashboard.js';
 import { agentsRouter } from './routes/agents.js';
+import { discoveriesRouter } from './routes/discoveries.js';
 import { healthRouter } from './routes/health.js';
 import { cookieParser } from './middleware/cookies.js';
 import { attachUser } from './middleware/authMiddleware.js';
@@ -98,6 +99,7 @@ export function createApp() {
   api.use('/agents', agentsRouter);
   api.use('/auth', authRouter);
   api.use('/chat', chatRouter);
+  api.use('/', discoveriesRouter);   // public, read-only Field Guide
   // Mounted last, at '/', so specific routers (health, agents, auth, chat)
   // match first and unknown paths fall through to the 404 handler. Each route
   // guards itself with requireAuth.

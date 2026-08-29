@@ -38,8 +38,8 @@ export const ROUTES = {
 
 /** Build metadata, surfaced in the UI so a preview never poses as a release. */
 export const BUILD = {
-  version: '0.4.0',
-  phase: 'Command Centre',
+  version: '0.5.0',
+  phase: 'Field Guide knowledge base',
   preview: true,
 };
 

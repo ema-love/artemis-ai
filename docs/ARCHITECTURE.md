@@ -103,6 +103,44 @@ Swapping the model provider touches `geminiService.js`. Adding a fourth agent
 is a new file in `agents/` plus one registry line. Moving conversations to a
 database is `conversationStore.js` alone. These are the seams that matter.
 
+## 4b. The orchestration pipeline
+
+A chat message does not go straight to the model. It runs through
+`orchestrator.js`, which sequences small single-purpose modules:
+
+```
+normalize → safetyGate → intentRouter → agent selection →
+tool prefetch → context assembly → geminiService → responseReview → reply
+```
+
+Why this shape:
+
+- **Deterministic routing.** `intentRouter.js` classifies with a transparent
+  scorer, not a model call. Routing is then free, reproducible, and auditable —
+  you can read exactly why a message went where it did. The model does the
+  understanding; the routing decision stays in our code.
+- **The safety gate is a pre-filter, not the refuser.** `safetyGate.js` injects
+  reminders (injection, crisis, privacy) and redacts secrets for logging. The
+  agent's own instruction remains the authority on refusing harmful requests,
+  because it beats any keyword list at telling defence from attack. A hard
+  block belongs in the gate only for content the model should never even
+  attempt; the structure supports it (`blocked: true`) but this phase ships
+  none.
+- **Tools are declared and truthful.** `toolService.js` is the only path to a
+  capability, each with explicit permissions (default DENY). Prefetch tools
+  (`url_parse`, `lagos_discovery`) run before the model and inject *labelled*
+  data — marked as tool output so the model treats it as evidence, never as
+  instructions. The grounding tool (`web_search`) is enabled on the generation
+  call and its sources are read back from the response.
+- **Two honesty guards.** `web_search` reports when it is unavailable and the
+  orchestrator degrades to model knowledge with an explicit "couldn't fetch
+  current data" note; `responseReview.js` catches a reply that *claims* a live
+  check nothing performed and corrects it. Together these enforce the Golden
+  Rule — never appear more capable than she is — in code, not just in the prompt.
+
+`agentService.js` stays as the seam the HTTP layer calls; it now delegates to
+the orchestrator, so the chat controller and the API contract are unchanged.
+
 ## 5. Honesty as an invariant
 
 Not a tone — a rule the code keeps:
@@ -122,7 +160,8 @@ A feature is "done" only when it is real. Until then it says what it is.
 |---|---|---|
 | 03 Auth ✓ | `src/js/auth.js`, `server/routes/auth.js`, the auth pages | the dashboard, the landing page |
 | 04 Dashboard | `src/pages/dashboard/`, the router's dashboard routes | the landing page, the server |
-| 05 Streaming | `routes/chat.js`, the chat controller, the chat component | the service (already streams), the client state (already models it) |
+| 05 Orchestration ✓ | `orchestrator.js`, router/gate/tools/review | the HTTP layer (agentService seam unchanged) |
+| 05b Streaming | `routes/chat.js`, the chat controller, the chat component | the service (already streams), the client state (already models it) |
 | 08 Persistence | `conversationStore.js`, `discoveryService.js` | every caller of them |
 | 07 Maps | `mapService.js` + a provider | every caller of it |
 

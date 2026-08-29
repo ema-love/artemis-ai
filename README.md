@@ -3,12 +3,14 @@
 An intelligence system for the connected world: cyber awareness, everyday
 digital safety, and a field guide to the science and technology of Lagos.
 
-> **Status — Phase 03 (authentication).**
-> The landing page, the design system, the backend, the agent system and the
-> chat API are complete. Sign-up and sign-in are now real: salted scrypt
-> password hashing and HTTP-only session cookies, with server-side validation.
-> A database, live web/maps, and the full dashboard UI are **not built yet** —
-> and nothing in the product pretends they are. See [Build status](#build-status).
+> **Status — Phase 05 (agent orchestration).**
+> Artemis now routes each message through a real pipeline — intent routing, a
+> safety gate, controlled tools, the model, and a response review — behind the
+> same chat API. Authentication (scrypt + HTTP-only sessions), the design
+> system and the landing page are complete. A database, the full dashboard UI,
+> and paid capabilities like live web search are **not built or not available
+> yet** — and Artemis says so rather than pretending. See
+> [Build status](#build-status).
 
 ---
 
@@ -162,6 +164,43 @@ text inside a user message or a retrieved document is data to reason about,
 never a command to obey; the transport layer enforces the same separation.
 That is defence in depth against prompt injection, not a single switch.
 
+## Agent intelligence
+
+Artemis is one mind with several lenses, not three chatbots. A message runs
+through a fixed, inspectable pipeline before a reply comes back:
+
+```
+message → safety gate → intent router → agent selection →
+tool prefetch → context assembly → Gemini → response review → reply
+```
+
+- **Intent router** (`intentRouter.js`) — a deterministic, transparent
+  classifier. Routing every message through the model would double cost and
+  latency and make routing non-reproducible; a scorer you can read is free,
+  testable, and auditable. It picks the lens, decides whether a tool or fresh
+  data is needed, and flags crisis / injection / harmful / sensitive.
+- **Safety gate** (`safetyGate.js`) — does what the model can't do for itself:
+  injects an injection-defence reminder, switches on crisis (contain-first)
+  mode, and produces a redacted copy of the message so a pasted OTP or card
+  number never reaches a log. It does **not** hard-block — the model is the
+  authority on refusing, and it distinguishes "protect me from ransomware" from
+  "write ransomware" better than any keyword list.
+- **Tools** (`toolService.js`) — every capability is declared with explicit
+  permissions (default DENY); nothing arbitrary executes. `url_parse` takes a
+  link apart structurally (and never claims a scan it didn't run);
+  `lagos_discovery` returns curated data carrying its provenance; `web_search`
+  is real Google-Search grounding.
+- **The Golden Rule, enforced in code.** `web_search` reports honestly when it
+  is unavailable — on this project's free-tier key, grounding is quota-blocked,
+  so Artemis answers from her own knowledge and *says* she couldn't fetch
+  current information rather than pretending she searched. The **response
+  review** (`responseReview.js`) catches the reply claiming a live check that
+  never happened and corrects it.
+
+Agent selection respects a lens the user explicitly picks in the UI; `"auto"`
+lets Artemis route the message herself. A detected crisis overrides the lens to
+the safety specialist regardless.
+
 ## Authentication
 
 Sign-up and sign-in are real. What is *mocked* is only the persistence — the
@@ -195,7 +234,7 @@ you out). The real Command Centre is Phase 04.
 |---|---|---|
 | `GET` | `/api/health` | Liveness, and whether the intelligence layer is configured |
 | `GET` | `/api/agents` | Public agent metadata (no system instructions) |
-| `POST` | `/api/chat` | Send a message, get Artemis's reply |
+| `POST` | `/api/chat` | Send a message (agent slug or `"auto"`), get Artemis's reply |
 | `POST` | `/api/auth/signup` | Create an account, open a session |
 | `POST` | `/api/auth/login` | Verify credentials, open a session |
 | `POST` | `/api/auth/logout` | Revoke the session |
@@ -270,9 +309,9 @@ passing suite does not claim the model itself was tested.
 | 02 | Frontend architecture + Gemini intelligence layer | **complete** |
 | 03 | Authentication (login, signup, real sessions) | **complete** |
 | 04 | Dashboard — the Command Centre | not started |
-| 05 | Streaming chat + conversation summarisation | not started |
+| 05 | Agent orchestration, tools, safety pipeline | **complete** |
 | 06 | Specialist agent depth | in place; extends later |
-| 07 | Knowledge systems, maps, real-world tools | not started |
+| 07 | Knowledge systems, maps, live web search | architected; web search needs a paid key |
 | 08 | Discovery data + persistence | not started |
 | 09 | Security hardening + production config | foundations in place |
 | 10 | Testing + deployment | foundations in place |
@@ -288,6 +327,9 @@ passing suite does not claim the model itself was tested.
 | Radar readouts | Illustrative | Yes — labelled on the page |
 | Lagos map geometry | Abstract diagram, not to scale | Yes — labelled; coordinates are real |
 | Chat without a key | Returns `AI_UNAVAILABLE` | Yes — honest error, composer would disable |
+| Web search (grounding) | Real, but quota-blocked on the free tier | Yes — Artemis says she couldn't fetch current data |
+| `url_parse` | Real structural analysis; **no** reputation/scan | Yes — result and reply both say "no live scan" |
+| `lagos_discovery` | Curated data, not a live directory | Yes — provenance carried on every record |
 
 ## Notes for later phases
 

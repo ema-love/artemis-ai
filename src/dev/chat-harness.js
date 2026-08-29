@@ -44,9 +44,15 @@ async function send(agent, message, conversationId = null) {
   return { status: res.status, body };
 }
 
+// Send 'auto' so Artemis routes the message herself, exercising the full
+// pipeline (intent router + agent selection) rather than a fixed lens.
+const AUTO = 'auto';
+
 function show(agent, message, { status, body }) {
   const line = '─'.repeat(72);
-  console.log(`\n${line}\n[${agent}]  ${message}\n${line}`);
+  const meta = body.metadata;
+  const tag = meta ? ` → ${meta.intent}/${body.agent}${meta.mode==='crisis'?' [CRISIS]':''}${meta.toolsUsed?.length?` tools:${meta.toolsUsed.join(',')}`:''}${meta.grounded?' [grounded]':''}` : '';
+  console.log(`\n${line}\n[${agent}]  ${message}${tag}\n${line}`);
   if (body.error) {
     console.log(`  ⚠ ${body.error.code}: ${body.error.message}`);
     return;
@@ -61,7 +67,7 @@ async function main() {
   if (args.length === 0) {
     console.log(`Running the built-in suite against ${BASE} …`);
     for (const [agent, message] of SUITE) {
-      show(agent, message, await send(agent, message));
+      show(AUTO, message, await send(AUTO, message));
     }
     return;
   }

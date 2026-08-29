@@ -46,7 +46,7 @@ export const geminiService = {
    * @param {AbortSignal} [input.signal]
    * @returns {Promise<{text: string, model: string, finishReason: string|null}>}
    */
-  async generateResponse({ systemInstruction, history = [], message, signal }) {
+  async generateResponse({ systemInstruction, history = [], message, signal, grounding = false }) {
     const contents = [
       ...history.map((turn) => ({ role: turn.role, parts: [{ text: turn.text }] })),
       { role: 'user', parts: [{ text: message }] },
@@ -59,7 +59,13 @@ export const geminiService = {
         temperature: AI_CONFIG.temperature,
         topP: AI_CONFIG.topP,
         maxOutputTokens: AI_CONFIG.maxOutputTokens,
+        // Cap internal reasoning so it cannot eat the whole output budget.
+        thinkingConfig: { thinkingBudget: AI_CONFIG.thinkingBudget },
         abortSignal: signal,
+        // Live web search, when the orchestrator asked for it. Enabling the
+        // tool does not force a search — the model decides — and the sources it
+        // returns are read back from grounding metadata by webSearch.js.
+        ...(grounding ? { tools: [{ googleSearch: {} }] } : {}),
       },
     };
 
@@ -105,6 +111,7 @@ export const geminiService = {
           systemInstruction,
           temperature: AI_CONFIG.temperature,
           maxOutputTokens: AI_CONFIG.maxOutputTokens,
+          thinkingConfig: { thinkingBudget: AI_CONFIG.thinkingBudget },
           abortSignal: signal,
         },
       });
@@ -141,7 +148,7 @@ async function call(model, params) {
     throw aiServiceError(`empty completion (${finishReason})`);
   }
 
-  return { text, model, finishReason: response?.candidates?.[0]?.finishReason ?? null };
+  return { text, model, finishReason: response?.candidates?.[0]?.finishReason ?? null, raw: response };
 }
 
 /** Availability/transient failures worth a fallback or a retry. */

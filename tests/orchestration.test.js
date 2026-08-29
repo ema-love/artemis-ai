@@ -68,7 +68,12 @@ test('orchestrator produces a standardized response (model stubbed)', async (t) 
   assert.ok(first.conversationId);
   assert.equal(first.agent, 'cyber-sentinel');
   assert.match(first.message, /stub reply/);
-  assert.deepEqual(first.metadata, { type: 'educational', sources: [], confidence: null });
+  // Metadata is richer since Phase 05 (intent, tools, sources…); assert the
+  // stable, meaningful parts rather than an exact shape.
+  assert.equal(first.metadata.type, 'educational');
+  assert.deepEqual(first.metadata.sources, []);
+  assert.deepEqual(first.metadata.toolsUsed, []);
+  assert.equal(first.metadata.grounded, false);
 
   // A second turn on the same conversation should carry history.
   const second = await agentService.handleMessage({
@@ -83,5 +88,43 @@ test('orchestrator rejects an unknown agent before calling the model', async () 
   await assert.rejects(
     () => agentService.handleMessage({ message: 'hi', agent: 'evil' }),
     (err) => err.code === 'INVALID_REQUEST',
+  );
+});
+
+test('grounding failure degrades honestly to model knowledge, not an error', async (t) => {
+  const { geminiService } = await import('../server/services/geminiService.js');
+  const { orchestrator } = await import('../server/services/orchestrator.js');
+
+  // First call (grounded) fails as if search quota were exhausted; the retry
+  // without grounding succeeds. The turn must complete, not throw.
+  let calls = 0;
+  t.mock.method(geminiService, 'generateResponse', async ({ grounding, systemInstruction }) => {
+    calls += 1;
+    if (grounding) {
+      const err = new Error('quota exceeded'); err.status = 429; throw err;
+    }
+    // The retry must carry the "search unavailable" note so Artemis stays honest.
+    assert.match(systemInstruction, /live web search is unavailable/i);
+    return { text: 'From what I know, and I could not fetch current data…', model: 'stub', finishReason: 'STOP', raw: {} };
+  });
+
+  // A message with freshness cues so the orchestrator asks for grounding.
+  const r = await orchestrator.handle({ agent: 'auto', message: 'What tech events are happening this week?' });
+  assert.equal(calls, 2, 'should retry once without grounding');
+  assert.equal(r.metadata.grounded, false);
+  assert.match(r.message, /could not fetch current data/i);
+});
+
+test('a non-grounding model failure is not silently retried', async (t) => {
+  const { geminiService } = await import('../server/services/geminiService.js');
+  const { orchestrator } = await import('../server/services/orchestrator.js');
+
+  // A stable question does not request grounding; a hard failure should surface.
+  t.mock.method(geminiService, 'generateResponse', async () => {
+    const err = new Error('boom'); err.status = 500; err.expected = true; err.code = 'AI_SERVICE_ERROR'; throw err;
+  });
+  await assert.rejects(
+    () => orchestrator.handle({ agent: 'auto', message: 'What is a firewall?' }),
+    (e) => e.code === 'AI_SERVICE_ERROR',
   );
 });

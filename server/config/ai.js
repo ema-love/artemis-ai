@@ -11,10 +11,10 @@
 
 export const AI_CONFIG = {
   /** Fast and inexpensive; suits short conversational turns. */
-  defaultModel: process.env.GEMINI_MODEL ?? 'gemini-2.5-flash',
+  defaultModel: process.env.GEMINI_MODEL ?? 'gemini-flash-latest',
 
   /** Tried once if the default is unavailable or overloaded. */
-  fallbackModel: process.env.GEMINI_FALLBACK_MODEL ?? 'gemini-2.0-flash',
+  fallbackModel: process.env.GEMINI_FALLBACK_MODEL ?? 'gemini-3.5-flash',
 
   /**
    * Generation parameters.
@@ -24,7 +24,15 @@ export const AI_CONFIG = {
    */
   temperature: Number(process.env.GEMINI_TEMPERATURE ?? 0.7),
   topP: Number(process.env.GEMINI_TOP_P ?? 0.95),
-  maxOutputTokens: Number(process.env.GEMINI_MAX_OUTPUT_TOKENS ?? 1600),
+  maxOutputTokens: Number(process.env.GEMINI_MAX_OUTPUT_TOKENS ?? 4096),
+
+  /**
+   * Newer Gemini flash models "think" before answering, and that reasoning is
+   * billed against maxOutputTokens. Left unbounded it can consume the whole
+   * budget and return an empty or truncated reply. A modest cap keeps enough
+   * tokens for the actual answer. 0 disables thinking where the model allows it.
+   */
+  thinkingBudget: Number(process.env.GEMINI_THINKING_BUDGET ?? 512),
 
   /** Abort rather than let a request hang a browser connection open. */
   timeoutMs: Number(process.env.GEMINI_TIMEOUT_MS ?? 30_000),

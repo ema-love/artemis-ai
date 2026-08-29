@@ -42,8 +42,10 @@ export function validateChatRequest(req, _res, next) {
     ));
   }
 
-  if (typeof agent !== 'string' || !isValidAgent(agent)) {
-    return next(badRequest('A valid "agent" is required.'));
+  // 'auto' lets Artemis route the message herself; any other value must be a
+  // real agent slug. An unknown slug is rejected, never silently defaulted.
+  if (typeof agent !== 'string' || (agent !== 'auto' && !isValidAgent(agent))) {
+    return next(badRequest('A valid "agent" is required (or "auto").'));
   }
 
   if (conversationId !== undefined && conversationId !== null) {

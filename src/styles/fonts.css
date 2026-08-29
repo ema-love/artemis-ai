@@ -1,0 +1,51 @@
+/* ===========================================================================
+   TYPEFACES — self-hosted.
+
+   Served from the same origin rather than from a font CDN:
+     · no third-party request on every page load, and nothing about a visitor
+       leaves the origin just to render text
+     · no flash of fallback text from a blocked or slow CDN
+     · the page renders identically offline and behind restrictive networks
+
+   Latin subset only, woff2 only. 76 KB for all three families.
+   Space Grotesk and Manrope are variable (400-700 in one file).
+
+   Licence: all three are SIL Open Font License 1.1.
+     Space Grotesk — Florian Karsten
+     Manrope       — Mikhail Sharanda
+     DM Mono       — Colophon Foundry for Google Fonts
+   =========================================================================== */
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/assets/fonts/space-grotesk-400-700.woff2") format("woff2-variations"),
+       url("/assets/fonts/space-grotesk-400-700.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Manrope";
+  src: url("/assets/fonts/manrope-400-700.woff2") format("woff2-variations"),
+       url("/assets/fonts/manrope-400-700.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Mono";
+  src: url("/assets/fonts/dm-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Mono";
+  src: url("/assets/fonts/dm-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}

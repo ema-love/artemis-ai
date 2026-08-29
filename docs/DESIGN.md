@@ -50,7 +50,7 @@ semantic layer retints — surfaces, text, borders, focus ring and accents.
 | Coral | `#FF705B` (7.4:1) | `--color-coral-ink` `#C2341F` (4.8:1) |
 | Ultraviolet | `#8B78FF` (5.9:1) | `--color-violet-ink` `#5B4BD1` (5.5:1) |
 
-Measured contrasts are recorded inline in `tokens.css`.
+Measured contrasts are recorded inline in `variables.css`.
 
 ## 3. Typography
 
@@ -158,7 +158,7 @@ as striking the face. The bowstring is deliberately omitted: at this scale a
 chord sits nearly parallel to the shaft and the two close into a lens that
 reads as a leaf.
 
-**One source.** `scripts/modules/graphics/logo.js` holds the geometry; every
+**One source.** `src/graphics/logo.js` holds the geometry; every
 file in `assets/logo/` is generated from it. Edit the module, regenerate — never
 hand-edit the SVGs.
 
@@ -196,7 +196,7 @@ discovery or feedback — never decoration.
 
 Forbidden: bouncing, constant movement, parallax, flashing, scroll-jacking.
 
-**Reduced motion** is handled in one place (`base/a11y.css`) plus per-component
+**Reduced motion** is handled in one place (`src/styles/a11y.css`) plus per-component
 opt-outs. Ambient animation stops. The radar *parks at 42°* rather than
 vanishing, so the composition survives. Scroll reveals are skipped entirely —
 `reveal.js` returns before it ever hides anything.

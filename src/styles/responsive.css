@@ -1,0 +1,56 @@
+/* ===========================================================================
+   RESPONSIVE OVERRIDES — cross-cutting only.
+
+   Most responsive behaviour in Artemis lives in the component that owns it,
+   beside the rule it modifies, because a breakpoint is usually a fact about
+   one composition rather than about the page. This file carries only the
+   adjustments that cross component boundaries.
+
+   Breakpoints match --bp-* in variables.css exactly. Media queries cannot read
+   custom properties, so the tokens are the documented source of truth and
+   every query below is written to agree with them:
+
+     sm 480   md 768   lg 1024   xl 1280
+   =========================================================================== */
+
+/* -- Touch targets --------------------------------------------------------
+   On coarse pointers every control clears 44px, whatever its visual size. */
+@media (pointer: coarse) {
+  .btn,
+  .nav__link,
+  .footer__link,
+  .map__marker {
+    min-height: 44px;
+  }
+
+  .nav__link,
+  .footer__link {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* -- Density --------------------------------------------------------------
+   Below tablet the gutter and section rhythm tighten together, so the page
+   does not read as a desktop layout with its margins squeezed. */
+@media (max-width: 767px) {
+  :root {
+    --grid-gap: var(--space-4);
+  }
+}
+
+/* -- Very wide displays ---------------------------------------------------
+   The container caps at --container; past roughly 1800px the page would
+   otherwise sit as a narrow column in a large empty field, so the gutter
+   grows with the viewport instead. */
+@media (min-width: 1800px) {
+  :root { --gutter: clamp(72px, 6vw, 140px); }
+}
+
+/* -- Print ----------------------------------------------------------------
+   Field notes get printed. Drop the instruments, keep the words. */
+@media print {
+  .nav, .rail, .grain, .drawer, .bloom, .radar, .map__viewport { display: none !important; }
+  .section { padding-block: var(--space-6); border-top: 1px solid #ccc; }
+  body { background: #fff; color: #000; }
+}

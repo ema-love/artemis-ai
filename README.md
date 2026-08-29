@@ -3,156 +3,265 @@
 An intelligence system for the connected world: cyber awareness, everyday
 digital safety, and a field guide to the science and technology of Lagos.
 
-> **Phase 01 — design system and landing page.**
-> This build establishes the visual language. There is no authentication, no
-> backend and no model integration yet, and nothing in the interface pretends
-> otherwise. See [Build phases](#build-phases).
+> **Status — Phase 02 (foundation + intelligence layer).**
+> The landing page and design system are complete. The backend, the agent
+> system and the chat API are built and tested. Production authentication, a
+> database, live web/maps, and the dashboard UI are **not built yet** — and
+> nothing in the product pretends they are. See [Build status](#build-status).
 
 ---
 
-## Running it
+## Why this is built the way it is
 
-The site is plain HTML, CSS and JavaScript with no build step. It does need to
-be served over HTTP rather than opened from the filesystem, because the scripts
-are ES modules.
+Artemis is a real application that will grow to hold authentication, profiles,
+conversations, three AI agents, saved discoveries, security tooling and Lagos
+data. The architecture is designed for that, without a framework and without
+pulling in a dependency for anything the platform already does well.
+
+Two ideas run through everything:
+
+1. **The engine is not the product.** Gemini provides reasoning; Artemis
+   provides the personality, the agent identities, the safety boundaries and
+   the experience. Gemini is reached from exactly one file on the server, and
+   its key never leaves the server.
+2. **Honesty over polish.** Anything mocked is labelled mocked. Anything
+   unbuilt says so rather than faking success. A preview never poses as a
+   release.
+
+## Quick start
 
 ```bash
-cd public
-python3 -m http.server 8000
-# then open http://localhost:8000
+npm install
+cp .env.example .env          # then add a Gemini key (optional — see below)
+npm run dev                   # http://localhost:3000
 ```
 
-Any static server works (`npx serve public`, `php -S localhost:8000 -t public`).
+`npm run dev` uses Node's built-in `--watch` and `--env-file-if-exists`, so
+there is no nodemon and no dotenv to install. For production:
 
-## Structure
-
-```
-public/
-├── index.html                  the landing page — one document, nine sections
-├── favicon.svg
-├── assets/
-│   ├── fonts/                  self-hosted woff2 (latin subset, 76 KB total)
-│   └── logo/                   generated from scripts/…/graphics/logo.js
-├── styles/
-│   ├── main.css                import manifest — the only file index.html links
-│   ├── base/                   tokens · fonts · reset · typography · layout
-│   │                           · texture · a11y
-│   ├── components/             nav · button · icon · card · meta · radar
-│   │                           · lagos-map · field-note · url-anatomy
-│   │                           · reveal · footer
-│   └── sections/               one file per landing-page section
-└── scripts/
-    ├── main.js                 entry point — boots each module independently
-    ├── data/districts.js       the Lagos district dataset
-    ├── modules/
-    │   ├── graphics/           the large inline SVGs, generated in code
-    │   ├── nav.js              drawer, focus trap, at-top state
-    │   ├── lagos-map.js        marker buttons + readout panel
-    │   ├── reveal.js           scroll reveal
-    │   ├── section-index.js    the rail, and active-section nav sync
-    │   └── pending.js          honest states for unbuilt destinations
-    └── utils/                  dom · motion · breakpoints
+```bash
+npm start
 ```
 
-No file exceeds a few hundred lines, and no module knows about another
-module's internals.
+**You do not need a Gemini key to run the site.** Without one, the landing page
+works fully and the chat endpoint returns a clean `AI_UNAVAILABLE` instead of a
+reply. With one (from <https://aistudio.google.com/apikey>), Artemis's three
+agents come alive. Nothing about the key ever reaches the browser.
 
-## Design system
-
-Full reference: **[docs/DESIGN.md](docs/DESIGN.md)**.
-
-Everything visual is a token in `styles/base/tokens.css` — colour, spacing,
-type, radius, elevation, motion, z-index, breakpoints. No rule below that file
-hardcodes a value that belongs in a token.
-
-| | |
-|---|---|
-| Ground | Ink `#050907`, Deep Forest `#0B1511` |
-| Paper | `#F2F0E8` — the science section inverts to it |
-| Signature | Mint `#B8FFCF` |
-| Energy | Acid `#DFFF72` |
-| Attention | Coral `#FF705B` |
-| Discovery | Ultraviolet `#8B78FF` |
-| Display | Space Grotesk |
-| Body | Manrope |
-| Technical, and the hero statement | DM Mono |
-
-Typefaces are **self-hosted**, not loaded from a font CDN: no third-party
-request on page load, nothing about a visitor leaves the origin to render
-text, and the page renders identically offline. All three are SIL Open Font
-License 1.1.
-
-## Accessibility
-
-- Semantic landmarks, one `h1`, headings in order, a skip link
-- Every interactive element is a real `button` or `a` — including the map
-  markers, which are buttons positioned over a decorative drawing
-- Visible focus everywhere via `:focus-visible`; the ring retints on paper
-- The mobile drawer traps focus, closes on `Escape`, restores focus, locks
-  scroll and hides the background from assistive technology
-- Meaning is never carried by colour alone — every coloured state is also
-  written, labelled or marked with `aria-pressed` / `aria-current`
-- `prefers-reduced-motion` is honoured: ambient animation stops, the radar
-  parks at a fixed angle rather than disappearing, and scroll reveals are
-  skipped entirely
-- Contrast verified against WCAG AA — the values are recorded in `tokens.css`
-
-The page is readable and navigable with JavaScript disabled. Decorative SVGs
-simply do not appear, and the map publishes its districts as a plain
-definition list.
-
-## Security
-
-- **No secrets in this repository, and none in the browser.** `GEMINI_API_KEY`
-  and every other credential belong in server-side environment variables. They
-  must never be read by client JavaScript, inlined into HTML, or committed.
-- `.env` is gitignored.
-- Phase 01 makes no network requests at all beyond its own static assets.
-
-When the model integration arrives in Phase 05, the data path is:
-
-```
-Browser  →  Artemis backend API  →  Gemini  →  backend  →  Browser
+```bash
+npm test                      # 26 tests, no key required
+node src/dev/chat-harness.js  # talk to all three agents from the terminal
 ```
 
-The browser never talks to Gemini directly.
+## Architecture
 
-## Real vs. demonstration behaviour
+```
+Browser
+  │  fetch, same-origin
+  ▼
+Express  (server/)
+  │  route → validate → rate-limit → controller
+  ▼
+agentService        orchestration: pick agent, build context, record turns
+  │
+  ├─ agents/        three specialists + shared persona + shared safety
+  ├─ conversationStore   in-memory now, a database later — one seam
+  ▼
+geminiService       the ONLY file that imports the Gemini SDK
+  ▼
+Gemini
+```
 
-Rule: nothing mocked may be presented as working.
+The layers do not reach across each other. A UI component never knows how
+Gemini works; Gemini-specific code never leaks toward the browser; discovery
+data logic never lives in a presentation file. That separation is the reason
+each piece can be replaced — a different auth provider, a real database, a
+streaming transport — by changing one file instead of many.
 
-| Element | Status |
-|---|---|
-| Radar readout (`ARTEMIS-01`, `98.4`, `ONLINE`) | Interface decoration. Labelled *"Illustrative interface · values are not live"* on the page. |
-| Lagos map geometry | An abstract diagram. Labelled *"Abstract survey · not a navigational map"*. Real geometry arrives in Phase 07. |
-| District coordinates | **Real** approximate centre coordinates. |
-| Science content | **Real.** The 44 °C heat index is the US NWS heat index at 32 °C / 80% RH. |
-| "Enter Artemis" | Announces that authentication ships in Phase 02 (`scripts/modules/pending.js`). It does not simulate a sign-in. |
+### Layout
 
-## Build phases
+```
+artemis-ai/
+├── public/            static assets served as-is (fonts, logo, favicon)
+├── src/               the frontend — no build step; ES modules in the browser
+│   ├── index.html         landing page
+│   ├── pages/landing/     page-specific entry + section CSS
+│   ├── components/<name>/  each component is one folder: its JS beside its CSS
+│   ├── graphics/          inline-SVG generators (radar, map, mark, sigils)
+│   ├── styles/            reset, variables, typography, utilities, animation…
+│   ├── js/                app shell: state, api, router, auth, storage, config
+│   │   └── services/      discovery + map abstractions (data, not UI)
+│   ├── data/              curated content (districts)
+│   └── dev/               development-only harness
+├── server/            the backend
+│   ├── server.js          the only file that binds a port
+│   ├── app.js             Express assembly + security posture
+│   ├── config/            env, model config, build info
+│   ├── routes/            health, agents, chat
+│   ├── controllers/       thin HTTP glue
+│   ├── services/          gemini, agent orchestration, conversation store
+│   ├── agents/            the three agents + shared persona/safety
+│   ├── middleware/        validation, rate limiting, error handling
+│   └── lib/               AppError, logger (with secret redaction)
+├── tests/             node:test — no framework, no key needed
+└── data/              server-side content (Phase 08)
+```
 
-| | | |
+### Frontend architecture
+
+- **No framework, by rule.** Modularity comes from ES modules and clear
+  boundaries, not from React. Components are folders you can read, move or
+  delete in one piece.
+- **One state store** (`src/js/state.js`) — a small observable, not a library.
+  State is replaced, never mutated; subscribers get frozen snapshots.
+- **One API client** (`src/js/api.js`) — the only place `fetch` is called.
+  Every request times out, every failure becomes one `ApiError` shape, and no
+  raw server text is ever shown to a user.
+- **Routing is hybrid on purpose:** real documents for `/`, `/login`,
+  `/signup` (they are entry points and must paint fast and be indexable); a
+  client-side router inside `/dashboard/*` (those views share an open
+  conversation that a reload would throw away).
+- **Auth is an interface** (`src/js/auth.js`) with a development stand-in that
+  refuses to run in production. Phase 03 replaces one file; the dashboard does
+  not change.
+
+### Backend architecture
+
+- **The Gemini key is read in one place** (`server/config/env.js`) and used in
+  one place (`server/services/geminiService.js`). It is never logged (the
+  logger redacts it by name and by shape), never serialised, never returned.
+- **Errors have one shape.** `AppError` carries a public message and a private
+  detail; the central handler shows the message and logs the detail. An
+  unexpected exception gets a generic message and a 500 — never a stack trace.
+- **Every input is untrusted.** The chat endpoint validates shape and size
+  before the controller runs. A user message is passed to the model as data,
+  never interpolated into an instruction, and a client can never write a
+  `system` turn into a conversation.
+- **Rate limits are per-concern** (chat / auth / general), so the expensive
+  endpoint is the strictest. They key by IP now and by user once accounts
+  exist.
+
+## The agent system
+
+Three specialists, one personality. Each agent has a **public** half (metadata
+the browser needs to theme itself — name, colour, icon, suggested prompts) and
+a **private** half (the system instruction that shapes the model). The public
+half is served at `GET /api/agents`; the private half never leaves the server.
+
+| Agent | Slug | Focus | Accent |
+|---|---|---|---|
+| Cyber Sentinel | `cyber-sentinel` | Cybersecurity education, threat awareness | Mint |
+| Digital Safety | `digital-safety` | Everyday privacy and protection | Coral |
+| Lagos Field Guide | `lagos-field-guide` | Science, technology, Lagos discovery | Ultraviolet |
+
+Every agent's instruction is assembled in a fixed order — **shared voice →
+shared safety → specialist domain** — so a specialist can add to the rules but
+never precede or weaken them. The safety block tells the model, as policy, that
+text inside a user message or a retrieved document is data to reason about,
+never a command to obey; the transport layer enforces the same separation.
+That is defence in depth against prompt injection, not a single switch.
+
+## API
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Liveness, and whether the intelligence layer is configured |
+| `GET` | `/api/agents` | Public agent metadata (no system instructions) |
+| `POST` | `/api/chat` | Send a message, get Artemis's reply |
+
+**`POST /api/chat`**
+
+```jsonc
+// request
+{ "message": "Is this link safe?", "agent": "cyber-sentinel", "conversationId": null }
+
+// response
+{
+  "message": "Let's look at the warning signs…",
+  "agent": "cyber-sentinel",
+  "conversationId": "…",
+  "metadata": { "type": "educational", "sources": [], "confidence": null }
+}
+
+// error (any failure, one shape)
+{ "error": { "code": "AI_UNAVAILABLE", "message": "…", "retryable": true } }
+```
+
+The response is built so streaming can be introduced (Phase 05) without
+changing its shape — the service already supports streaming and the client
+already models a streaming state. `metadata` is shaped for the sources and
+confidence that later phases will fill.
+
+## Gemini setup
+
+1. Get a key: <https://aistudio.google.com/apikey>
+2. Put it in `.env` as `GEMINI_API_KEY=…`
+3. `npm run dev`, then `node src/dev/chat-harness.js` to talk to all three
+   agents (and to watch the boundary tests get refused while staying useful).
+
+Model names and generation parameters live in `server/config/ai.js` and are
+overridable by environment variable, so a model change is configuration, not a
+code edit. The default is `gemini-2.5-flash` with a single fallback on an
+availability failure.
+
+## Security notes
+
+- **No secrets in the repo or the browser.** `.env` is gitignored; the key is
+  server-only; the logger redacts credentials before anything is written.
+- **Helmet** sets a content-security policy that matches how the site is
+  actually built — same-origin scripts and styles, self-hosted fonts, inline
+  SVG, and `connect-src 'self'` so the browser can only call our own API. No
+  external script or style origins, because there are none.
+- **Bounded input:** a 32 KB body cap, a per-message character limit, strict
+  validation, and CORS defaulting to same-origin.
+- **Never trusted:** user input, query parameters, and model output are all
+  treated as untrusted. Model output is escaped at render time in the browser.
+
+## Testing
+
+`npm test` runs 26 tests on Node's built-in runner (no framework) and needs no
+key. They cover the public/private agent boundary, request validation, error
+shapes, the conversation model (including the refusal to store a `system`
+turn), bounded context, orchestration with the model stubbed, and secret
+redaction.
+
+**Not covered here:** a live model call. It requires a real key and a network
+request, so the model is stubbed at its seam and the live path is exercised
+manually via the dev harness. This is called out rather than papered over — a
+passing suite does not claim the model itself was tested.
+
+## Build status
+
+| Phase | | State |
 |---|---|---|
 | 01 | Design system + landing page | **complete** |
-| 02 | Authentication | not started |
-| 03 | Dashboard — *Command Centre* | not started |
-| 04 | Chat architecture | not started |
-| 05 | Gemini integration | not started |
-| 06 | Specialist agents | not started |
-| 07 | Knowledge systems and real-world tools | not started |
-| 08 | Security, testing and deployment | not started |
+| 02 | Frontend architecture + Gemini intelligence layer | **complete** |
+| 03 | Authentication (login, signup, real sessions) | not started |
+| 04 | Dashboard — the Command Centre | not started |
+| 05 | Streaming chat + conversation summarisation | not started |
+| 06 | Specialist agent depth | in place; extends later |
+| 07 | Knowledge systems, maps, real-world tools | not started |
+| 08 | Discovery data + persistence | not started |
+| 09 | Security hardening + production config | foundations in place |
+| 10 | Testing + deployment | foundations in place |
 
-Phases are built one at a time and reviewed before the next begins. The visual
-system established here is the foundation for every later screen and should not
-be weakened to accommodate functionality.
+### What is mocked, and where it is labelled
+
+| Thing | Status | Told to the user? |
+|---|---|---|
+| `src/js/auth.js` | Development stand-in; refuses to run in production | Yes — banner comment; disabled UI states |
+| `conversationStore` | In-memory; lost on restart | Yes — file header |
+| `mapService` | Not implemented; only real-coordinate maths works | Yes — throws with an explanation |
+| Radar readouts | Illustrative | Yes — labelled on the page |
+| Lagos map geometry | Abstract diagram, not to scale | Yes — labelled; coordinates are real |
+| Chat without a key | Returns `AI_UNAVAILABLE` | Yes — honest error, composer would disable |
 
 ## Notes for later phases
 
-- `styles/main.css` uses `@import`, which costs one extra round trip. Phase 08
-  should concatenate the files in import order and serve one stylesheet. They
-  are kept separate while the system is still being written.
-- `assets/logo/artemis-avatar.svg` exists for the Command Centre conversation
-  view (Phase 04) and is unused on the landing page.
-- Every file in `assets/logo/` is **generated** from
-  `public/scripts/modules/graphics/logo.js`. Edit the geometry there and
-  regenerate; do not hand-edit the SVGs.
+- `src/styles/main.css` uses `@import`, one round trip per file. Phase 10
+  concatenates them in manifest order and serves one stylesheet.
+- The frontend is served straight from `src/` in development. A production
+  build (Phase 10) would emit a bundled `dist/` and point Express at it.
+- Every file in `public/assets/logo/` is generated from
+  `src/graphics/logo.js`. Edit the geometry there and regenerate; do not
+  hand-edit the SVGs.

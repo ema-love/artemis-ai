@@ -1,0 +1,30 @@
+/* ===========================================================================
+   UTILITIES — a deliberately short list.
+
+   A utility earns its place only when the same declaration is needed across
+   unrelated components. Anything that belongs to one component belongs in
+   that component's file. This is not a utility framework and must not grow
+   into one.
+   =========================================================================== */
+
+.u-hidden      { display: none !important; }
+.u-invisible   { visibility: hidden; }
+
+/* Reveal only for a given range. Used where the same information is presented
+   differently at different widths rather than merely hidden. */
+@media (max-width: 767px)  { .u-desktop-only { display: none !important; } }
+@media (min-width: 768px)  { .u-mobile-only  { display: none !important; } }
+
+.u-nowrap      { white-space: nowrap; }
+.u-break       { overflow-wrap: anywhere; }
+.u-tabular     { font-variant-numeric: tabular-nums; }
+
+/* Horizontal scroll container. Wide content — tables, diagrams, code — scrolls
+   inside its own box so the page body never scrolls sideways. */
+.u-scroll-x {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.u-full  { width: 100%; }
+.u-fit   { width: fit-content; }

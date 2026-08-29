@@ -1,0 +1,58 @@
+/* ===========================================================================
+   ARTEMIS AI — stylesheet manifest.
+
+   The only stylesheet a document links. Everything else is imported here, in
+   cascade order:
+
+     1 foundations   reset, tokens, type — nothing here knows about a component
+     2 components    one file per component, colocated with its behaviour
+     3 pages         layout that belongs to one page only
+     4 overrides     utilities, animation, responsive — last so they win
+
+   Component CSS lives beside its JavaScript in src/components/<name>/ rather
+   than in a styles/components/ pile, so a component is one folder you can
+   read, move or delete in one piece. This manifest is what keeps that
+   possible without a bundler.
+
+   Deployment note: @import costs one round trip per file. Phase 10 should
+   concatenate these in this exact order and serve one stylesheet. They stay
+   separate while the system is being written, because legibility beats a
+   round trip during development.
+   =========================================================================== */
+
+/* -- 01 Foundations ------------------------------------------------------- */
+@import url("./variables.css");
+@import url("./fonts.css");
+@import url("./reset.css");
+@import url("./typography.css");
+@import url("./layout.css");
+@import url("./texture.css");
+@import url("./a11y.css");
+
+/* -- 02 Components -------------------------------------------------------- */
+@import url("../components/meta/meta.css");
+@import url("../components/icon/icon.css");
+@import url("../components/button/button.css");
+@import url("../components/nav/nav.css");
+@import url("../components/card/card.css");
+@import url("../components/radar/radar.css");
+@import url("../components/lagos-map/lagos-map.css");
+@import url("../components/field-note/field-note.css");
+@import url("../components/url-anatomy/url-anatomy.css");
+@import url("../components/reveal/reveal.css");
+@import url("../components/footer/footer.css");
+
+/* -- 03 Pages ------------------------------------------------------------- */
+@import url("../pages/landing/hero.css");
+@import url("../pages/landing/understands.css");
+@import url("../pages/landing/systems.css");
+@import url("../pages/landing/lagos.css");
+@import url("../pages/landing/science.css");
+@import url("../pages/landing/safety.css");
+@import url("../pages/landing/why.css");
+@import url("../pages/landing/cta.css");
+
+/* -- 04 Overrides --------------------------------------------------------- */
+@import url("./utilities.css");
+@import url("./animations.css");
+@import url("./responsive.css");

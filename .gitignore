@@ -1,0 +1,19 @@
+# Secrets — never commit. See README ("Security").
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies / build output (not used in Phase 01, reserved for later phases)
+node_modules/
+dist/
+build/
+.cache/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

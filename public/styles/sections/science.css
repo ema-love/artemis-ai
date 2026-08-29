@@ -1,0 +1,40 @@
+/* ===========================================================================
+   SECTION 05 — SCIENCE DISCOVERY
+   The paper flip. The one place the site inverts, and it earns it: this is
+   the field notebook.
+   =========================================================================== */
+
+.science {
+  background-color: var(--surface-base);
+  color: var(--text-primary);
+  border-top: 0;
+}
+
+.science__layout {
+  display: grid;
+  gap: clamp(var(--space-6), 4vw, var(--space-8));
+}
+
+@media (min-width: 1024px) {
+  .science__layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: start;
+  }
+}
+
+.science__note { display: grid; gap: var(--space-5); }
+
+.science__side { display: grid; gap: var(--space-6); align-content: start; }
+
+.science__strip { margin-top: clamp(var(--space-7), 5vw, var(--space-9)); }
+
+.science__strip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-5);
+  margin-bottom: var(--space-6);
+  border-bottom: var(--border-width) solid var(--border-hairline);
+}

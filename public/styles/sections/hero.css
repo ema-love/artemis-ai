@@ -1,0 +1,77 @@
+/* ===========================================================================
+   SECTION 01 — HERO
+   Asymmetric editorial split: statement left, instrument right.
+   =========================================================================== */
+
+.hero {
+  position: relative;
+  padding-top: clamp(var(--space-8), 8vw, var(--space-11));
+  padding-bottom: clamp(var(--space-8), 7vw, var(--space-10));
+  overflow: hidden;
+}
+
+.hero__bloom {
+  width: min(760px, 90vw);
+  height: min(760px, 90vw);
+  top: -18%;
+  right: -14%;
+}
+
+.hero__grid {
+  display: grid;
+  gap: clamp(var(--space-7), 5vw, var(--space-9));
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(var(--space-7), 4vw, var(--space-10));
+  }
+}
+
+.hero__content { display: grid; gap: var(--space-6); align-content: start; }
+
+.hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.hero__title { margin-block: var(--space-2); }
+
+/* The third line carries the mint. One accent, one emphasis. */
+.hero__title .line:last-child { color: var(--color-mint); }
+
+.hero__lead { max-width: 46ch; }
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.hero__stats { margin-top: var(--space-2); }
+
+/* -- Instrument column ----------------------------------------------------- */
+.hero__instrument { position: relative; display: grid; gap: var(--space-5); }
+
+.hero__instrument-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border-hairline);
+}
+
+@media (max-width: 1023px) {
+  /* Narrow viewports read top-down, so the statement leads and the instrument
+     follows it. Leading with the radar buried the headline below the fold on a
+     phone, which is exactly backwards. */
+  .hero__grid { justify-items: stretch; }
+  .hero { padding-top: clamp(var(--space-7), 8vw, var(--space-9)); }
+}

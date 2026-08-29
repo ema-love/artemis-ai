@@ -1,0 +1,17 @@
+/* ===========================================================================
+   SECTION 02 — WHAT ARTEMIS UNDERSTANDS
+   Four hairline-separated domains. Deliberately not cards.
+   =========================================================================== */
+
+.understands__list { border-bottom: var(--border-width) solid var(--border-hairline); }
+
+.understands .block { transition: background-color var(--dur-base) var(--ease-out); }
+
+.understands .block:hover {
+  background-color: rgb(var(--rgb-mint) / 0.02);
+}
+
+.understands .block:nth-child(1) { --accent: var(--color-mint); }
+.understands .block:nth-child(2) { --accent: var(--color-coral); }
+.understands .block:nth-child(3) { --accent: var(--color-violet); }
+.understands .block:nth-child(4) { --accent: var(--color-acid); }

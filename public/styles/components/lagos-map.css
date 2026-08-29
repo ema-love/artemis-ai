@@ -1,0 +1,233 @@
+/* ===========================================================================
+   LAGOS TECHNOLOGY MAP
+   An abstract survey drawing, not a navigational map. Geometry is
+   illustrative; only the coordinates shown in the panel are real.
+
+   The drawing is decorative SVG (aria-hidden). The district markers laid
+   over it are real <button> elements, so keyboard and screen-reader users
+   get the same interaction as pointer users.
+   =========================================================================== */
+
+.map {
+  position: relative;
+  border: var(--border-width) solid var(--border-hairline);
+  border-radius: var(--radius-1);
+  background-color: var(--surface-inset);
+  overflow: hidden;
+}
+
+.map__viewport { position: relative; }
+
+.map__canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1200 / 620;
+}
+
+.map__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* -- Drawing --------------------------------------------------------------- */
+.map__grid    { stroke: rgb(var(--rgb-violet) / 0.07); stroke-width: 1; }
+.map__frame   { fill: none; stroke: rgb(var(--rgb-violet) / 0.18); stroke-width: 1; }
+.map__water   { fill: rgb(var(--rgb-violet) / 0.06); stroke: rgb(var(--rgb-violet) / 0.22); stroke-width: 1; }
+.map__ocean   { fill: rgb(var(--rgb-violet) / 0.04); }
+.map__road    { fill: none; stroke: rgb(var(--rgb-mint) / 0.14); stroke-width: 1; }
+.map__road--major { stroke: rgb(var(--rgb-mint) / 0.22); }
+.map__tick    { stroke: rgb(var(--rgb-violet) / 0.28); stroke-width: 1; }
+.map__legend  { fill: rgb(var(--rgb-violet) / 0.55); font-family: var(--font-mono);
+                font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; }
+.map__district-label { fill: rgb(var(--rgb-muted) / 0.9); font-family: var(--font-mono);
+                font-size: 9px; letter-spacing: 0.2em; }
+
+/* Named routes. The dash offset creeps, suggesting flow along the corridor. */
+.map__route {
+  fill: none;
+  stroke-width: 1.25;
+  stroke-dasharray: 6 8;
+}
+
+.map__route--tech    { stroke: rgb(var(--rgb-mint)   / 0.55); }
+.map__route--science { stroke: rgb(var(--rgb-violet) / 0.60); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .map__route { animation: route-flow 6s linear infinite; }
+}
+
+@keyframes route-flow { to { stroke-dashoffset: -28; } }
+
+/* -- District markers ------------------------------------------------------ */
+.map__markers { position: absolute; inset: 0; }
+
+.map__marker {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 44px;                        /* full touch target, invisible ring */
+  height: 44px;
+  border-radius: var(--radius-circle);
+  color: var(--text-secondary);
+}
+
+.map__marker::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: var(--border-width) solid var(--color-violet);
+  background-color: var(--surface-inset);
+  rotate: 45deg;
+  transition: background-color var(--dur-base) var(--ease-out),
+              scale var(--dur-base) var(--ease-out);
+}
+
+.map__marker:hover::before { background-color: var(--color-violet); scale: 1.25; }
+
+/* Selected state carries three signals: fill, scale and a persistent name
+   label — never colour alone. aria-pressed carries it to assistive tech. */
+.map__marker[aria-pressed="true"]::before {
+  background-color: var(--color-violet);
+  scale: 1.45;
+}
+
+.map__marker[aria-pressed="true"] .map__marker-name {
+  opacity: 1;
+  color: var(--color-violet);
+}
+
+.map__marker-name {
+  position: absolute;
+  top: calc(50% + 14px);
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.55;
+  transition: opacity var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+  pointer-events: none;
+}
+
+.map__marker:hover .map__marker-name { opacity: 1; }
+
+@media (max-width: 767px) {
+  /* Recomposed for phones: the drawing keeps a readable scale and the section
+     pans it, instead of shrinking a 1200-unit survey into a 350px strip. */
+  .map__viewport {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .map__canvas { width: 760px; }
+
+  .map__legend-strip { gap: var(--space-3) var(--space-5); }
+  .map__key--hint { display: inline-flex; }
+
+  /* Labels would overlap at phone widths — the selected marker names itself
+     in the panel below instead. */
+  .map__marker-name { display: none; }
+  .map__marker[aria-pressed="true"] .map__marker-name {
+    display: block; opacity: 1;
+  }
+}
+
+/* -- Readout panel --------------------------------------------------------- */
+.map__panel {
+  border-top: var(--border-width) solid var(--border-hairline);
+  display: grid;
+  gap: var(--space-5);
+  padding: clamp(var(--space-5), 3vw, var(--space-7));
+}
+
+@media (min-width: 900px) {
+  .map__panel {
+    grid-template-columns: minmax(0, 20ch) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-7);
+  }
+}
+
+.map__panel-name {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 500;
+  letter-spacing: var(--tracking-title);
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.map__panel-body { color: var(--text-secondary); max-width: var(--measure-wide); }
+
+.map__panel-coords {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  color: var(--color-violet);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* -- Fallback list ---------------------------------------------------------
+   Without JS the markers never render, so the districts are also published
+   as a plain definition list. JS hides it once the map is interactive. */
+.map__fallback {
+  padding: clamp(var(--space-5), 3vw, var(--space-7));
+  border-top: var(--border-width) solid var(--border-hairline);
+  display: grid;
+  gap: var(--space-5);
+}
+
+.map[data-mounted="true"] .map__fallback { display: none; }
+
+.map__legend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  padding: var(--space-4) clamp(var(--space-5), 3vw, var(--space-7));
+  border-top: var(--border-width) solid var(--border-hairline);
+}
+
+.map__key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Each key draws the mark it stands for — a dashed run for a route, a diamond
+   for a node. A legend that draws the wrong shape is worse than none. */
+.map__key--route::before {
+  content: "";
+  width: 18px;
+  height: 0;
+  border-top: 1.5px dashed var(--key-colour, var(--color-mint));
+}
+
+.map__key--science { --key-colour: var(--color-violet); }
+
+.map__key--node::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  border: var(--border-width) solid var(--color-violet);
+}
+
+/* Only meaningful while the map pans, so it is hidden on wider viewports. */
+.map__key--hint { display: none; }
+.map__key--hint::before {
+  content: "";
+  width: 14px;
+  height: 8px;
+  border-top: var(--border-width) solid currentColor;
+  border-right: var(--border-width) solid currentColor;
+  rotate: 45deg;
+}

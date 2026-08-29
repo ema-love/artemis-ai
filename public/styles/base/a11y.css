@@ -1,0 +1,83 @@
+/* ===========================================================================
+   ACCESSIBILITY PRIMITIVES
+   Focus, skip link, screen-reader text, reduced motion.
+   These rules are load-bearing — do not "clean them up".
+   =========================================================================== */
+
+/* -- Focus ----------------------------------------------------------------
+   Never remove the ring. :focus-visible keeps it off pointer interaction
+   while guaranteeing it for keyboard users. */
+:focus { outline: none; }
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-1);
+}
+
+/* Anything that already carries an accent border gets the ring tucked inside
+   so it does not collide with neighbouring hairlines. */
+.focus-inset:focus-visible { outline-offset: calc(var(--focus-offset) * -1); }
+
+/* -- Skip link ------------------------------------------------------------ */
+.skip-link {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: var(--z-toast);
+  padding: var(--space-3) var(--space-5);
+  background-color: var(--color-mint);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  border-radius: var(--radius-1);
+  translate: 0 calc(-100% - var(--space-5));
+  transition: translate var(--dur-base) var(--ease-out);
+}
+
+.skip-link:focus-visible { translate: 0 0; }
+
+/* -- Screen-reader-only --------------------------------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* -- Reduced motion -------------------------------------------------------
+   Global brake. Ambient animation stops; the radar parks at a fixed angle
+   instead of disappearing, so the composition survives. Scroll reveals are
+   neutralised in reveal.css. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html { scroll-behavior: auto; }
+}
+
+/* -- Forced colours (Windows high contrast) ------------------------------- */
+@media (forced-colors: active) {
+  .btn,
+  .card,
+  .nav__link { border: 1px solid ButtonBorder; }
+  :focus-visible { outline: 2px solid Highlight; }
+}
+
+/* -- Status regions -------------------------------------------------------
+   Live regions must occupy layout even when empty, or their first update
+   causes a visible jump. */
+[role="status"]:empty { min-height: 1lh; }

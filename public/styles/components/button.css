@@ -1,0 +1,96 @@
+/* ===========================================================================
+   BUTTONS — rectangular, hairline, restrained. No giant pills.
+   =========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  min-height: 44px;                       /* touch target floor */
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-1);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              translate var(--dur-base) var(--ease-out),
+              filter var(--dur-fast) var(--ease-out);
+}
+
+.btn:hover  { translate: 0 -1px; }
+.btn:active { translate: 0 0; }
+
+/* -- Primary · solid mint, ink text --------------------------------------- */
+.btn--primary {
+  background-color: var(--color-mint);
+  color: var(--color-ink);
+  border-color: var(--color-mint);
+}
+
+.btn--primary:hover { filter: brightness(1.06); }
+
+/* -- Acid · reserved for the single highest-energy action on a page -------- */
+.btn--acid {
+  background-color: var(--color-acid);
+  color: var(--color-ink);
+  border-color: var(--color-acid);
+}
+
+.btn--acid:hover { filter: brightness(1.06); }
+
+/* -- Secondary · transparent with a hairline ------------------------------ */
+.btn--secondary {
+  background-color: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-hairline-strong);
+}
+
+.btn--secondary:hover {
+  border-color: var(--border-active);
+  background-color: rgb(var(--rgb-mint) / 0.05);
+}
+
+/* -- Ghost · text plus an arrow. The workhorse card CTA. ------------------ */
+.btn--ghost {
+  padding-inline: 0;
+  min-height: 0;
+  background: none;
+  color: var(--text-primary);
+  border: 0;
+  border-bottom: var(--border-width) solid var(--border-hairline-strong);
+  border-radius: 0;
+  padding-bottom: var(--space-2);
+  letter-spacing: var(--tracking-mono);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-weight: 400;
+}
+
+.btn--ghost:hover {
+  translate: 0;
+  color: var(--accent, var(--color-mint));
+  border-bottom-color: var(--accent, var(--color-mint));
+}
+
+.btn--ghost .btn__arrow { transition: translate var(--dur-base) var(--ease-out); }
+.btn--ghost:hover .btn__arrow { translate: var(--space-1) 0; }
+
+.btn--sm { padding: var(--space-2) var(--space-4); min-height: 36px; font-size: var(--text-mono); }
+
+.btn--block { width: 100%; }
+
+.btn__arrow { width: 14px; height: 14px; flex: 0 0 auto; }
+
+/* Pending state — used where a Phase 02+ destination does not exist yet.
+   The control stays operable and announces the truth rather than 404-ing. */
+.btn[data-pending] { cursor: pointer; }
+.btn[data-pending][data-announced="true"] { filter: brightness(0.9); }

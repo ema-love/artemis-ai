@@ -1,0 +1,185 @@
+/* ===========================================================================
+   ARTEMIS — DESIGN TOKENS
+   Every rule in this codebase consumes these. Nothing hardcodes a colour,
+   a spacing step, a duration or a z-index.
+   =========================================================================== */
+
+:root {
+  /* -- 01 · CORE PALETTE ---------------------------------------------------
+     Fixed brand palette. Do not add colours here without a reason to exist. */
+  --color-ink:          #050907;  /* primary dark ground                    */
+  --color-deep-forest:  #0B1511;  /* secondary dark surface                 */
+  --color-paper:        #F2F0E8;  /* primary light ground                   */
+  --color-mint:         #B8FFCF;  /* signature: intelligence + safety       */
+  --color-acid:         #DFFF72;  /* high energy — used sparingly           */
+  --color-coral:        #FF705B;  /* "pay attention" — warnings, safety     */
+  --color-violet:       #8B78FF;  /* "discover" — science, field guide      */
+  --color-muted:        #78827D;  /* secondary text, metadata               */
+
+  /* Space-separated channels so any token can be composed with alpha via
+     rgb(var(--rgb-mint) / 0.12). Keeps hairlines and glows on-palette. */
+  --rgb-ink:         5 9 7;
+  --rgb-deep-forest: 11 21 17;
+  --rgb-paper:       242 240 232;
+  --rgb-mint:        184 255 207;
+  --rgb-acid:        223 255 114;
+  --rgb-coral:       255 112 91;
+  --rgb-violet:      139 120 255;
+  --rgb-muted:       120 130 125;
+
+  /* Accent variants darkened for use ON PAPER, where the bright accents fall
+     below 4.5:1. Verified: coral-ink 4.84:1, violet-ink 5.46:1 on --color-paper. */
+  --color-coral-ink:  #C2341F;
+  --color-violet-ink: #5B4BD1;
+
+  /* -- 02 · SEMANTIC SURFACES ---------------------------------------------- */
+  --surface-base:    var(--color-ink);
+  --surface-raised:  var(--color-deep-forest);
+  --surface-inset:   #080F0C;
+  --surface-paper:   var(--color-paper);
+
+  /* -- 03 · SEMANTIC TEXT --------------------------------------------------
+     Contrast against --color-ink, measured:
+     primary 18.4:1 · secondary 9.3:1 · muted 5.0:1 — all pass WCAG AA. */
+  --text-primary:      #E8EFE9;
+  --text-secondary:    #A9B4AD;
+  --text-muted:        var(--color-muted);
+  --text-on-accent:    var(--color-ink);
+  --text-on-paper:     var(--color-ink);
+  --text-on-paper-2:   #4C534E;  /* 6.9:1 on paper */
+
+  /* -- 04 · BORDERS
+     Thin only. 1px is the house rule; brighter values signal active state. */
+  --border-width:            1px;
+  --border-hairline:         rgb(var(--rgb-mint) / 0.09);
+  --border-hairline-strong:  rgb(var(--rgb-mint) / 0.18);
+  --border-active:           rgb(var(--rgb-mint) / 0.45);
+  --border-paper:            rgb(var(--rgb-ink) / 0.14);
+  --border-paper-strong:     rgb(var(--rgb-ink) / 0.30);
+
+  /* -- 05 · SPACING · base unit 4px ---------------------------------------- */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  24px;
+  --space-6:  32px;
+  --space-7:  48px;
+  --space-8:  64px;
+  --space-9:  80px;
+  --space-10: 96px;
+  --space-11: 128px;
+
+  /* Vertical rhythm for full sections — generous, and it scales with viewport. */
+  --section-pad: clamp(var(--space-8), 6.5vw, var(--space-11));
+
+  /* -- 06 · TYPEFACES ------------------------------------------------------ */
+  --font-display:   "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body:      "Manrope", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono:      "DM Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  /* -- 07 · TYPE SCALE · fluid, editorial ---------------------------------- */
+  --text-display-1: clamp(2.75rem, 1.15rem + 4.9vw, 4.75rem);  /* display face  */
+  /* The hero statement is monospace, whose characters are wider than the
+     display face's, so it needs its own smaller scale to hold the same
+     measure. Capped where "KNOW YOUR CITY." fills the hero column. */
+  --text-statement: clamp(1.875rem, 0.7rem + 3.7vw, 3.5rem);
+  --text-display-2: clamp(2rem, 1.2rem + 3.1vw, 3.5rem);       /* section title */
+  --text-display-3: clamp(1.5rem, 1.15rem + 1.5vw, 2.25rem);
+  --text-title:     clamp(1.1875rem, 1.05rem + 0.7vw, 1.625rem);
+  --text-lead:      clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+  --text-body:      1rem;
+  --text-small:     0.875rem;
+  --text-mono:      0.75rem;
+  --text-mono-sm:   0.6875rem;
+
+  /* -- 08 · LINE HEIGHT + TRACKING ----------------------------------------- */
+  --leading-display: 0.9;
+  --leading-tight:   1.04;
+  --leading-snug:    1.22;
+  --leading-body:    1.62;
+  --leading-mono:    1.5;
+
+  --tracking-display: -0.035em;
+  --tracking-title:   -0.02em;
+  --tracking-body:    0;
+  --tracking-mono:    0.14em;
+  --tracking-label:   0.22em;
+
+  /* Short measures. Editorial pages do not run 90 characters wide. */
+  --measure-tight: 34ch;
+  --measure:       48ch;
+  --measure-wide:  62ch;
+
+  /* -- 09 · RADIUS · mostly sharp ------------------------------------------ */
+  --radius-0:      0;
+  --radius-1:      2px;
+  --radius-2:      4px;
+  --radius-pill:   999px;   /* statuses, filters, compact controls only */
+  --radius-circle: 50%;     /* radar + intelligence graphics only      */
+
+  /* -- 10 · ELEVATION · restrained ----------------------------------------- */
+  --shadow-none:  none;
+  --shadow-lift:  0 1px 0 0 rgb(var(--rgb-mint) / 0.07);
+  --shadow-panel: 0 32px 64px -32px rgb(0 0 0 / 0.85);
+  --glow-mint:    0 0 40px -8px rgb(var(--rgb-mint) / 0.35);
+  --glow-violet:  0 0 40px -8px rgb(var(--rgb-violet) / 0.35);
+
+  /* -- 11 · MOTION --------------------------------------------------------- */
+  --dur-fast:    150ms;
+  --dur-base:    220ms;
+  --dur-slow:    300ms;
+  --dur-reveal:  620ms;
+  --dur-sweep:   14s;    /* radar rotation — ambient, never urgent */
+  --dur-drift:   26s;    /* background drift                       */
+  --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* -- 12 · Z-INDEX -------------------------------------------------------- */
+  --z-base:    0;
+  --z-texture: 1;
+  --z-raised:  10;
+  --z-rail:    90;
+  --z-nav:     200;
+  --z-overlay: 300;
+  --z-modal:   400;
+  --z-toast:   500;
+
+  /* -- 13 · LAYOUT --------------------------------------------------------- */
+  --container:  1440px;
+  --gutter:     clamp(20px, 4.2vw, 72px);
+  --grid-cols:  12;
+  --grid-gap:   clamp(var(--space-4), 2.2vw, var(--space-6));
+
+  /* -- 14 · BREAKPOINTS ----------------------------------------------------
+     Media queries cannot read custom properties, so these are the documented
+     source of truth and every @media below is written to match them exactly.
+     They are also read by JS (utils/breakpoints.js) via getComputedStyle. */
+  --bp-sm: 480px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+
+  /* -- 15 · FOCUS ----------------------------------------------------------
+     Sections on paper override --focus-ring so the ring stays visible. */
+  --focus-ring:   var(--color-mint);
+  --focus-width:  2px;
+  --focus-offset: 3px;
+}
+
+/* Paper-grounded regions retint the semantic layer rather than overriding
+   every rule individually. Add .on-paper to any section that flips. */
+.on-paper {
+  --surface-base:           var(--color-paper);
+  --surface-raised:         #E9E6DC;
+  --surface-inset:          #DFDBCF;
+  --text-primary:           var(--text-on-paper);
+  --text-secondary:         var(--text-on-paper-2);
+  --text-muted:             #656B67;   /* 4.8:1 on paper */
+  --border-hairline:        var(--border-paper);
+  --border-hairline-strong: var(--border-paper-strong);
+  --border-active:          rgb(var(--rgb-ink) / 0.55);
+  --focus-ring:             var(--color-violet-ink);
+  --color-violet:           var(--color-violet-ink);
+  --color-coral:            var(--color-coral-ink);
+}

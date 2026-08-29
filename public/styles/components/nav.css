@@ -1,0 +1,241 @@
+/* ===========================================================================
+   NAVIGATION
+   Desktop: a single hairline row — mark, wordmark, four links, one CTA.
+   Mobile:  a compact trigger opening a full-height editorial drawer.
+   =========================================================================== */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav);
+  border-bottom: var(--border-width) solid var(--border-hairline);
+  transition: border-color var(--dur-base) var(--ease-out);
+}
+
+/* The blurred pane is a pseudo-element, NOT the nav itself. A backdrop-filter
+   makes its element a containing block for position:fixed descendants, which
+   would collapse the drawer into the 72px navbar. Keeping the filter on
+   ::before leaves .nav a plain sticky box and the drawer viewport-sized. */
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: rgb(var(--rgb-ink) / 0.72);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+/* Transparent until the page has moved — the hero should open unobstructed. */
+.nav[data-at-top="true"]::before { opacity: 0; }
+.nav[data-at-top="true"] { border-bottom-color: transparent; }
+
+/* …but never transparent over an open drawer. */
+.nav:has(.drawer[data-open="true"])::before { opacity: 1; }
+.nav:has(.drawer[data-open="true"]) { border-bottom-color: var(--border-hairline); }
+
+.nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  height: 72px;
+}
+
+/* -- Brand lockup --------------------------------------------------------- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 0 0 auto;
+}
+
+.brand__mark {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  color: var(--color-mint);
+  transition: rotate var(--dur-slow) var(--ease-out);
+}
+
+.brand__mark svg { width: 100%; height: 100%; }
+
+/* The arrow already points north-east; the hover tips it a little further,
+   as though the shot has just been loosed. */
+.brand:hover .brand__mark { rotate: -8deg; }
+
+.brand__word {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+/* "AI" carries the mint, as in the lockup. */
+.brand__word-ai { color: var(--color-mint); }
+
+/* -- Desktop links -------------------------------------------------------- */
+.nav__links {
+  display: none;
+  align-items: center;
+  gap: clamp(var(--space-5), 2.6vw, var(--space-8));
+}
+
+@media (min-width: 1024px) { .nav__links { display: flex; } }
+
+.nav__link {
+  position: relative;
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding-block: var(--space-2);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.nav__link:hover { color: var(--text-primary); }
+
+/* Active state is a mint underline PLUS aria-current — never colour alone. */
+.nav__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--border-width);
+  background-color: var(--color-mint);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale var(--dur-base) var(--ease-out);
+}
+
+.nav__link:hover::after,
+.nav__link[aria-current="true"]::after { scale: 1 1; }
+
+.nav__link[aria-current="true"] { color: var(--text-primary); }
+
+/* -- Right cluster -------------------------------------------------------- */
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex: 0 0 auto;
+}
+
+.nav__cta { display: none; }
+@media (min-width: 640px) { .nav__cta { display: inline-flex; } }
+
+/* -- Drawer trigger ------------------------------------------------------- */
+.nav__toggle {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding-inline: 11px;
+  border: var(--border-width) solid var(--border-hairline-strong);
+  border-radius: var(--radius-1);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+@media (min-width: 1024px) { .nav__toggle { display: none; } }
+
+.nav__toggle:hover { border-color: var(--border-active); }
+
+.nav__toggle-bar {
+  display: block;
+  height: var(--border-width);
+  width: 100%;
+  background-color: var(--text-primary);
+  transition: translate var(--dur-base) var(--ease-out),
+              rotate var(--dur-base) var(--ease-out),
+              opacity var(--dur-fast) var(--ease-out);
+}
+
+.nav__toggle[aria-expanded="true"] .nav__toggle-bar:nth-child(1) { translate: 0 6px; rotate: 45deg; }
+.nav__toggle[aria-expanded="true"] .nav__toggle-bar:nth-child(2) { opacity: 0; }
+.nav__toggle[aria-expanded="true"] .nav__toggle-bar:nth-child(3) { translate: 0 -6px; rotate: -45deg; }
+
+/* -- Drawer ---------------------------------------------------------------
+   Not a stacked copy of the desktop menu: mobile navigation is recomposed as
+   an indexed editorial list at display scale. */
+.drawer {
+  position: fixed;
+  inset: 72px 0 0 0;
+  z-index: var(--z-overlay);
+  background-color: var(--color-ink);
+  border-top: var(--border-width) solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -8px;
+  transition: opacity var(--dur-base) var(--ease-out),
+              translate var(--dur-base) var(--ease-out),
+              visibility 0s linear var(--dur-base);
+}
+
+.drawer[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+
+@media (min-width: 1024px) { .drawer { display: none; } }
+
+/* The shell must carry the column so the footer can sink — a phone CTA
+   belongs within thumb reach, not floating under the last link. */
+.drawer > .shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.drawer__list {
+  display: flex;
+  flex-direction: column;
+  padding-block: var(--space-5);
+}
+
+.drawer__link {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-5);
+  padding: var(--space-5) 0;
+  border-bottom: var(--border-width) solid var(--border-hairline);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--text-primary);
+  transition: color var(--dur-fast) var(--ease-out),
+              padding-left var(--dur-base) var(--ease-out);
+}
+
+.drawer__link:hover,
+.drawer__link:focus-visible { color: var(--color-mint); padding-left: var(--space-3); }
+
+.drawer__index {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+  flex: 0 0 auto;
+}
+
+.drawer__foot {
+  margin-top: auto;
+  padding-block: var(--space-6) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}

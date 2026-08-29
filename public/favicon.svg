@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Artemis">
+<!-- Generated from scripts/modules/graphics/logo.js — edit the geometry there, not here. -->
+  <rect width="32" height="32" rx="2" fill="#050907"/>
+  <g transform="translate(4 4) scale(1)">
+<g fill="none" stroke="#B8FFCF" stroke-width="1.7"
+   stroke-linecap="round" stroke-linejoin="round">
+  <!-- Solid crescent: a filled shape survives small sizes; an outline does not -->
+  <path d="M12 2.6A9.4 9.4 0 0 0 12 21.4A22 22 0 0 1 12 2.6Z"
+        fill="#B8FFCF" stroke="none"/>
+  <!-- Arrow on the full mark's bearing -->
+  <path d="M10.5 16.5 20.5 6.5"/>
+  <path d="M16.2 7.7 20.5 6.5 19.3 10.9"/>
+  <circle cx="13.6" cy="5" r="1.05" fill="#B8FFCF" stroke="none"/>
+</g></g>
+</svg>

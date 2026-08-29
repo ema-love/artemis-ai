@@ -1,0 +1,218 @@
+/* ===========================================================================
+   META — the recurring Artemis metadata unit.
+   Mono, uppercase, wide tracking, separated by hairlines and slashes.
+   =========================================================================== */
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.meta__index {
+  color: var(--color-mint);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta__rule {
+  flex: 0 0 auto;
+  width: clamp(24px, 4vw, 56px);
+  height: var(--border-width);
+  background-color: var(--border-hairline-strong);
+}
+
+.meta__rule--grow { flex: 1 1 auto; width: auto; }
+
+.meta--violet .meta__index { color: var(--color-violet); }
+.meta--coral  .meta__index { color: var(--color-coral); }
+.meta--acid   .meta__index { color: var(--color-acid); }
+
+/* -- Status pill ----------------------------------------------------------
+   The only place pills are allowed. Meaning is carried by the text, never by
+   the dot alone — the dot is decoration on top of a written state. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border-hairline-strong);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  line-height: 1;
+}
+
+.pill__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-circle);
+  background-color: var(--color-mint);
+  flex: 0 0 auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pill__dot { animation: pill-breathe 3.2s var(--ease-in-out) infinite; }
+}
+
+@keyframes pill-breathe {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+.pill--violet { --pill-accent: var(--color-violet); }
+.pill--coral  { --pill-accent: var(--color-coral); }
+.pill--violet .pill__dot,
+.pill--coral  .pill__dot { background-color: var(--pill-accent); }
+
+/* -- Readout strip --------------------------------------------------------
+   A horizontal run of LABEL/VALUE pairs divided by hairlines. Used under the
+   hero and in the footer. */
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-top: var(--border-width) solid var(--border-hairline);
+}
+
+.readout__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5) var(--space-4) 0;
+  margin-right: var(--space-5);
+  border-right: var(--border-width) solid var(--border-hairline);
+  min-width: 0;
+}
+
+.readout__item:last-child { border-right: 0; margin-right: 0; }
+
+.readout__key {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.readout__value {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.readout__value--mint { color: var(--color-mint); }
+
+@media (max-width: 479px) {
+  .readout__item {
+    flex: 1 1 100%;
+    border-right: 0;
+    margin-right: 0;
+    padding-right: 0;
+    border-bottom: var(--border-width) solid var(--border-hairline);
+  }
+  .readout__item:last-child { border-bottom: 0; }
+}
+
+/* -- Disclosure note ------------------------------------------------------
+   Marks anything on the page that is illustrative rather than live. Required
+   by the build rules: demo behaviour must be labelled, never implied real. */
+.disclosure {
+  display: inline-flex;
+  align-items: flex-start;   /* the rule stays on the first line when text wraps */
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.disclosure::before {
+  content: "";
+  width: var(--space-3);
+  height: var(--border-width);
+  margin-top: 0.6em;
+  background-color: currentColor;
+  flex: 0 0 auto;
+}
+
+/* -- Stat strip -----------------------------------------------------------
+   A bordered four-up beneath the hero. Every entry is a fact or a statement
+   of scope: no invented metrics, no security claims, nothing that would be a
+   lie if you checked it.
+   =========================================================================== */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: var(--border-width) solid var(--border-hairline);
+  border-radius: var(--radius-1);
+  background-color: rgb(var(--rgb-deep-forest) / 0.55);
+  margin: 0;
+}
+
+/* Stacked, not icon-beside-text: at a quarter of the hero column there is no
+   room for an icon column next to an eleven-character label. */
+.stats__item {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding: var(--space-4);
+  border-right: var(--border-width) solid var(--border-hairline);
+  min-width: 0;
+}
+
+.stats__item:last-child { border-right: 0; }
+
+.stats__icon {
+  color: var(--color-mint);
+  opacity: 0.8;
+  width: 20px;
+  height: 20px;
+}
+
+.stats__key {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  line-height: 1;
+  margin-bottom: calc(var(--space-2) * -1);
+}
+
+.stats__value {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+@media (max-width: 1023px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats__item:nth-child(2n) { border-right: 0; }
+  .stats__item:nth-child(-n + 2) { border-bottom: var(--border-width) solid var(--border-hairline); }
+}
+
+@media (max-width: 479px) {
+  .stats { grid-template-columns: minmax(0, 1fr); }
+  .stats__item { border-right: 0; border-bottom: var(--border-width) solid var(--border-hairline); }
+  .stats__item:last-child { border-bottom: 0; }
+}

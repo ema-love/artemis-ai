@@ -1,0 +1,175 @@
+/* ===========================================================================
+   CARDS — editorial objects, not template boxes.
+   The system is shared (hairline, ticks, index, mono metadata); the
+   composition of each instance is not.
+   =========================================================================== */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface-raised);
+  border: var(--border-width) solid var(--border-hairline);
+  border-radius: var(--radius-1);
+  padding: clamp(var(--space-5), 3vw, var(--space-7));
+  overflow: hidden;
+  transition: border-color var(--dur-base) var(--ease-out),
+              background-color var(--dur-base) var(--ease-out);
+}
+
+.card:hover { border-color: rgb(var(--rgb-mint) / 0.22); }
+
+/* An accent hairline along the top edge — the card's colour identity. */
+.card__accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--accent, var(--color-mint));
+  opacity: 0.65;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.card:hover .card__accent { opacity: 1; }
+
+.card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.card__index {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: var(--accent, var(--color-mint));
+  opacity: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.card__title  { margin-bottom: var(--space-3); }
+.card__body   { color: var(--text-secondary); max-width: var(--measure); }
+.card__foot   {
+  margin-top: auto;
+  padding-top: var(--space-6);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.card__meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* The visual well each card's graphic sits in. */
+.card__visual {
+  position: relative;
+  border: var(--border-width) solid var(--border-hairline);
+  border-radius: var(--radius-1);
+  background-color: var(--surface-inset);
+  overflow: hidden;
+}
+
+.card__visual svg { width: 100%; height: 100%; display: block; }
+
+/* -- Composition A · vertical. Large graphic above, text below. ----------- */
+.card--tower .card__visual {
+  aspect-ratio: 4 / 3;
+  margin-bottom: var(--space-6);
+}
+
+/* -- Composition B · horizontal. Graphic beside the text. ----------------- */
+.card--lateral { flex-direction: column; }
+
+@media (min-width: 640px) {
+  .card--lateral {
+    flex-direction: row;
+    align-items: stretch;
+    gap: clamp(var(--space-5), 3vw, var(--space-7));
+  }
+  .card--lateral .card__visual { flex: 0 0 34%; aspect-ratio: auto; margin-bottom: 0; }
+  .card--lateral .card__content { flex: 1 1 auto; display: flex; flex-direction: column; }
+}
+
+.card--lateral .card__visual { aspect-ratio: 3 / 2; margin-bottom: var(--space-5); }
+
+/* -- Composition C · layered. Graphic is the ground; text sits over it. --- */
+.card--layered { justify-content: flex-end; min-height: 320px; }
+
+.card--layered .card__visual {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  z-index: 0;
+  opacity: 0.85;
+  -webkit-mask-image: linear-gradient(to top, transparent 4%, #000 62%);
+          mask-image: linear-gradient(to top, transparent 4%, #000 62%);
+}
+
+.card--layered > *:not(.card__visual) { position: relative; z-index: 1; }
+
+.card--layered::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(to top, var(--surface-raised) 12%, rgb(var(--rgb-deep-forest) / 0.2) 70%);
+  pointer-events: none;
+}
+
+/* -- Accent variants ------------------------------------------------------ */
+.card--mint   { --accent: var(--color-mint); }
+.card--coral  { --accent: var(--color-coral); }
+.card--violet { --accent: var(--color-violet); }
+
+.card--coral:hover  { border-color: rgb(var(--rgb-coral) / 0.32); }
+.card--violet:hover { border-color: rgb(var(--rgb-violet) / 0.32); }
+
+/* -- Plain editorial block (no surface, hairline only) --------------------- */
+.block {
+  position: relative;
+  padding-block: var(--space-6);
+  border-top: var(--border-width) solid var(--border-hairline);
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .block {
+    grid-template-columns: 4rem minmax(0, 22ch) minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-6);
+    padding-block: var(--space-7);
+  }
+}
+
+.block__index {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  color: var(--accent, var(--color-mint));
+  padding-top: 0.4em;
+}
+
+.block__title { font-family: var(--font-display); font-size: var(--text-title);
+                font-weight: 500; letter-spacing: var(--tracking-title);
+                line-height: var(--leading-snug); text-transform: uppercase; }
+
+.block__body { color: var(--text-secondary); }
+
+.block__icon { color: var(--accent, var(--color-mint)); opacity: 0.8; }
+
+.block:hover .block__icon { opacity: 1; }

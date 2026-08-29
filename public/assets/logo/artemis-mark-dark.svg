@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Artemis">
+<!-- Generated from scripts/modules/graphics/logo.js — edit the geometry there, not here. -->
+
+<g fill="none" stroke="#B8FFCF" stroke-width="1.6"
+   stroke-linecap="round" stroke-linejoin="round">
+
+  <!-- Surrounding disc, broken where the arrow leaves -->
+  <path d="M59.6 23A29 29 0 1 1 51.4 10.4" opacity="0.45"/>
+
+  <!-- Crescent moon at her back -->
+  <path d="M32 9A23 23 0 0 0 32 55A36 36 0 0 1 32 9Z"
+        fill="#B8FFCF" fill-opacity="0.16" stroke-opacity="0.75"/>
+
+  <!-- Profile: skull, brow, bridge, nose, lip, mouth, chin, jaw -->
+  <path d="M30 20
+           C34.2 20.2 37.2 22.6 37.4 26.2
+           C37.5 28 36.4 28.8 36.6 30.2
+           C36.9 32 40.6 33.6 40.6 34.8
+           C40.6 35.6 37.6 35.4 37 35.9
+           C36.5 36.3 37.6 36.6 37.4 37.2
+           C37.2 37.8 35.9 37.6 36 38.2
+           C36.1 38.9 37.3 38.8 37 39.8
+           C36.8 40.6 36 40.6 36.2 41.6
+           C36.4 43 34 45.2 30.6 45.6"/>
+
+  <!-- Hair, sweeping back over the crescent's inner limb -->
+  <path d="M30 20
+           C23.5 20.6 19.6 25.4 19.4 31.4
+           C19.2 37.4 21.8 41.2 22.6 45.4
+           C22.9 47.2 22.9 48 23.2 48.8" opacity="0.8"/>
+
+  <!-- Bow: one limb held low and right, drawn as an explicit curve so its
+       bulge is controlled rather than inferred from arc flags. It is kept
+       roughly perpendicular to the shaft and meets it only near the nock —
+       run parallel and the two close into a lens that reads as a leaf. The
+       string is omitted for the same reason. -->
+  <path d="M35 57.6C45.4 55.6 52.6 49.6 55 40.4" opacity="0.9"/>
+  <path d="M34 55.8 36 59.8" opacity="0.5"/>
+  <path d="M53.4 39.2 56.2 41.6" opacity="0.5"/>
+
+  <!-- Arrow, nocked low and loosed north-east. Clears the nose and the chin by
+       about three units, so it never reads as striking the face. -->
+  <path d="M34 50 58 14"/>
+  <path d="M52 17.6 58 14 56.9 20.9"/>
+  <path d="M35.2 43.6 39.6 46.4" opacity="0.7"/>
+  <path d="M33.2 46.4 37.6 49.2" opacity="0.5"/>
+
+  <!-- Starlight -->
+  <path d="M44 11C44 14.8 45.2 16 49 16C45.2 16 44 17.2 44 21C44 17.2 42.8 16 39 16C42.8 16 44 14.8 44 11Z"
+        fill="#B8FFCF" stroke="none"/>
+  <circle cx="25.4" cy="13.2" r="1.1" fill="#B8FFCF" stroke="none" opacity="0.75"/>
+  <circle cx="47.6" cy="46.4" r="0.95" fill="#B8FFCF" stroke="none" opacity="0.6"/>
+</g>
+</svg>

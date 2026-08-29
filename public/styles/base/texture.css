@@ -1,0 +1,120 @@
+/* ===========================================================================
+   TEXTURE — felt before it is noticed.
+     · fine grain over the whole document
+     · technical hairline grid on dark sections
+     · faint coordinate lines through the hero
+   Every layer is pointer-events:none and sits behind content.
+   =========================================================================== */
+
+/* -- Grain ----------------------------------------------------------------
+   feTurbulence rendered once into a fixed overlay. Cheap, no image request,
+   and it stops large flat areas of ink from banding. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-texture);
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A one-pixel drift keeps the grain from looking like a fixed dirty screen. */
+  .grain { animation: grain-drift var(--dur-drift) steps(6, end) infinite; }
+}
+
+@keyframes grain-drift {
+  0%, 100% { transform: translate(0, 0); }
+  16%      { transform: translate(-1%, -1%); }
+  33%      { transform: translate(1%, -1%); }
+  50%      { transform: translate(-1%, 1%); }
+  66%      { transform: translate(1%, 1%); }
+  83%      { transform: translate(-1%, 0); }
+}
+
+/* -- Technical grid -------------------------------------------------------
+   80px hairline lattice. Opacity is low enough that it reads as paper
+   texture rather than as a visible grid. */
+.textured {
+  position: relative;
+  isolation: isolate;
+}
+
+.textured::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right,  rgb(var(--rgb-mint) / 0.028) var(--border-width), transparent var(--border-width)),
+    linear-gradient(to bottom, rgb(var(--rgb-mint) / 0.028) var(--border-width), transparent var(--border-width));
+  background-size: 80px 80px;
+  /* Fade the lattice out at the section edges so it never forms a hard box. */
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 40%, #000 25%, transparent 78%);
+          mask-image: radial-gradient(120% 90% at 50% 40%, #000 25%, transparent 78%);
+}
+
+.on-paper.textured::before {
+  background-image:
+    linear-gradient(to right,  rgb(var(--rgb-ink) / 0.032) var(--border-width), transparent var(--border-width)),
+    linear-gradient(to bottom, rgb(var(--rgb-ink) / 0.032) var(--border-width), transparent var(--border-width));
+}
+
+/* Denser grid for the map — closer to a survey sheet. */
+.textured--fine::before { background-size: 40px 40px; }
+
+/* -- Coordinate lines -----------------------------------------------------
+   Full-bleed vertical hairlines pinned to the container gutters. They give
+   the hero a sense of being drawn on a measured surface. */
+.coordinates {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.coordinates__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--border-width);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(var(--rgb-mint) / 0.10) 18%,
+    rgb(var(--rgb-mint) / 0.10) 82%,
+    transparent
+  );
+}
+
+/* Sit the lines on the 12-column grid rather than at arbitrary percentages. */
+.coordinates__line:nth-child(1) { left: var(--gutter); }
+.coordinates__line:nth-child(2) { left: 33.333%; }
+.coordinates__line:nth-child(3) { left: 66.666%; }
+.coordinates__line:nth-child(4) { right: var(--gutter); }
+
+@media (max-width: 767px) {
+  .coordinates__line:nth-child(2),
+  .coordinates__line:nth-child(3) { display: none; }
+}
+
+/* -- Ambient glow ---------------------------------------------------------
+   A single, very soft mint bloom. Not a gradient background — one light
+   source, placed deliberately. */
+.bloom {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: var(--radius-circle);
+  filter: blur(90px);
+  opacity: 0.5;
+}
+
+.bloom--mint   { background: radial-gradient(circle, rgb(var(--rgb-mint)   / 0.18), transparent 68%); }
+.bloom--violet { background: radial-gradient(circle, rgb(var(--rgb-violet) / 0.20), transparent 68%); }
+.bloom--coral  { background: radial-gradient(circle, rgb(var(--rgb-coral)  / 0.14), transparent 68%); }

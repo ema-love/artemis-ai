@@ -1,0 +1,265 @@
+/* ===========================================================================
+   ARTEMIS INTELLIGENCE VISUAL
+   Circular instrument: orbital rings, rotating sweep, reactive nodes,
+   pulsing centre signal, and metadata pinned around the disc.
+
+   The SVG is decorative (aria-hidden) and injected by scripts/modules/
+   graphics/radar.js. The metadata around it is real HTML text.
+   =========================================================================== */
+
+.radar {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+
+/* The drawing itself. Kept as a separate node because mounting the SVG
+   replaces this element's contents, and the labels must survive that. */
+.radar__disc { position: absolute; inset: 0; }
+
+/* Pre-JS fallback: a hairline disc so the composition never collapses to
+   nothing if the module fails to load. Hidden once the SVG mounts. */
+.radar__fallback {
+  position: absolute;
+  inset: 8%;
+  border: var(--border-width) solid var(--border-hairline-strong);
+  border-radius: var(--radius-circle);
+}
+
+.radar__disc[data-mounted="true"] .radar__fallback { display: none; }
+
+.radar__svg { width: 100%; height: 100%; overflow: visible; }
+
+/* -- Ring + lattice ------------------------------------------------------- */
+.radar__ring       { fill: none; stroke: rgb(var(--rgb-mint) / 0.10); stroke-width: 1; }
+.radar__ring--dim  { stroke: rgb(var(--rgb-mint) / 0.06); }
+.radar__ring--live { stroke: rgb(var(--rgb-mint) / 0.20); }
+.radar__ring--dash { stroke: rgb(var(--rgb-mint) / 0.16); stroke-dasharray: 1 7; }
+.radar__cross      { stroke: rgb(var(--rgb-mint) / 0.06); stroke-width: 1; }
+.radar__tick       { stroke: rgb(var(--rgb-mint) / 0.22); stroke-width: 1; }
+.radar__tick--major{ stroke: rgb(var(--rgb-mint) / 0.40); }
+
+/* Slow counter-rotation on the tick ring gives the instrument depth without
+   drawing attention to itself. */
+@media (prefers-reduced-motion: no-preference) {
+  .radar__bezel {
+    transform-origin: center;
+    transform-box: view-box;
+    animation: radar-bezel calc(var(--dur-sweep) * 6) linear infinite reverse;
+  }
+}
+
+@keyframes radar-bezel { to { rotate: 360deg; } }
+
+/* -- Sweep ----------------------------------------------------------------
+   Drawn in CSS rather than in the SVG: a radar beam needs an ANGULAR gradient,
+   which SVG has no primitive for. Approximating one with stacked wedges leaves
+   visible banding, so the beam is a conic-gradient disc instead — smooth, one
+   element, and cheap to rotate.
+
+   The gradient runs from -62deg so its bright end lands due north, matching
+   the bearing each node's ping is timed against. */
+.radar__beam {
+  position: absolute;
+  inset: 2.7%;                          /* aligns with the r=284 bezel ring */
+  border-radius: var(--radius-circle);
+  pointer-events: none;
+  background: conic-gradient(
+    from -62deg,
+    rgb(var(--rgb-mint) / 0)     0deg,
+    rgb(var(--rgb-mint) / 0.03) 34deg,
+    rgb(var(--rgb-mint) / 0.13) 55deg,
+    rgb(var(--rgb-mint) / 0.26) 62deg,
+    rgb(var(--rgb-mint) / 0)    62.4deg
+  );
+  /* Hollow out the hub and soften the rim so the beam has no hard edges. */
+  -webkit-mask-image: radial-gradient(closest-side, transparent 6%, #000 26%, #000 90%, transparent 100%);
+          mask-image: radial-gradient(closest-side, transparent 6%, #000 26%, #000 90%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .radar__beam { animation: radar-sweep var(--dur-sweep) linear infinite; }
+}
+
+/* Reduced motion: the beam parks at a fixed angle. The composition keeps its
+   shape; only the movement stops. */
+@media (prefers-reduced-motion: reduce) {
+  .radar__beam { rotate: 42deg; }
+}
+
+@keyframes radar-sweep { to { rotate: 360deg; } }
+
+/* -- Nodes ----------------------------------------------------------------
+   Each node's ping is one sweep period long with a negative delay tuned to
+   its bearing, so it flares exactly as the beam crosses it. */
+.radar__node-core {
+  fill: var(--color-mint);
+  opacity: 0.42;
+}
+
+.radar__node-halo {
+  fill: none;
+  stroke: var(--color-mint);
+  stroke-width: 1;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.radar__node--violet .radar__node-core,
+.radar__node--violet .radar__node-halo { fill: var(--color-violet); stroke: var(--color-violet); }
+.radar__node--violet .radar__node-halo { fill: none; }
+
+.radar__node--coral .radar__node-core { fill: var(--color-coral); }
+.radar__node--coral .radar__node-halo { stroke: var(--color-coral); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .radar__node-core { animation: node-core var(--dur-sweep) linear infinite; }
+  .radar__node-halo { animation: node-halo var(--dur-sweep) linear infinite; }
+  .radar__node-core,
+  .radar__node-halo { animation-delay: var(--ping-delay, 0s); }
+}
+
+@keyframes node-core {
+  0%   { opacity: 1; }
+  9%   { opacity: 0.9; }
+  30%  { opacity: 0.42; }
+  100% { opacity: 0.42; }
+}
+
+@keyframes node-halo {
+  0%   { opacity: 0.65; scale: 0.4; }
+  22%  { opacity: 0;    scale: 1.5; }
+  100% { opacity: 0;    scale: 1.5; }
+}
+
+/* -- Centre signal -------------------------------------------------------- */
+.radar__core {
+  fill: rgb(var(--rgb-deep-forest) / 0.9);
+  stroke: rgb(var(--rgb-mint) / 0.30);
+  stroke-width: 1;
+}
+
+.radar__pulse {
+  fill: none;
+  stroke: var(--color-mint);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .radar__pulse { animation: radar-pulse 4.2s var(--ease-out) infinite; }
+  .radar__pulse--b { animation-delay: 1.4s; }
+  .radar__pulse--c { animation-delay: 2.8s; }
+}
+
+@keyframes radar-pulse {
+  0%   { opacity: 0.5; scale: 0.55; }
+  70%  { opacity: 0;   scale: 1.9; }
+  100% { opacity: 0;   scale: 1.9; }
+}
+
+/* The mark is line art drawn with currentColor, so the hub sets `color`.
+   Setting `fill` here would leave every stroke unpainted. */
+.radar__mark { color: var(--color-mint); }
+
+/* -- Metadata pinned around the disc -------------------------------------- */
+.radar-frame {
+  position: relative;
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* Scoped to the disc, so the readouts sit at the corners of the square the
+   circle is inscribed in — the one place inside the box the disc never reaches. */
+.radar__labels {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raised);
+  pointer-events: none;
+}
+
+.radar__label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.radar__label-key {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.radar__label-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.radar__label-value--mint { color: var(--color-mint); }
+
+/* Hairline leader connecting each label back toward the disc. */
+.radar__label::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: var(--space-5);
+  height: var(--border-width);
+  background-color: var(--border-hairline-strong);
+}
+
+.radar__label--tl { top: 1%;    left: 0;  align-items: flex-start; }
+.radar__label--tr { top: 1%;    right: 0; align-items: flex-end; text-align: right; }
+.radar__label--bl { bottom: 1%; left: 0;  align-items: flex-start; }
+.radar__label--br { bottom: 1%; right: 0; align-items: flex-end; text-align: right; }
+
+.radar__label--tl::before,
+.radar__label--bl::before { left: calc(100% + var(--space-2)); }
+.radar__label--tr::before,
+.radar__label--br::before { right: calc(100% + var(--space-2)); }
+
+/* Below 900px the labels would collide with the disc, so they reflow into a
+   readout strip underneath. Recomposed, not merely shrunk. */
+@media (max-width: 899px) {
+  /* Recomposed: the disc shrinks and the readouts become a strip beneath it,
+     rather than being squeezed into corners that no longer have room. */
+  .radar { aspect-ratio: auto; }
+  .radar__labels {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    border-top: var(--border-width) solid var(--border-hairline);
+    padding-top: var(--space-5);
+  }
+  .radar__label {
+    position: static;
+    text-align: left;
+    align-items: flex-start;
+  }
+  .radar__label--tr,
+  .radar__label--br { text-align: left; align-items: flex-start; }
+  .radar__label::before { display: none; }
+  .radar { max-width: 400px; }
+  .radar__disc { position: relative; inset: auto; aspect-ratio: 1; }
+  .radar__beam { top: 0; bottom: auto; aspect-ratio: 1; inset-inline: 2.7%; }
+}
+
+@media (max-width: 479px) {
+  .radar { max-width: 300px; }
+}

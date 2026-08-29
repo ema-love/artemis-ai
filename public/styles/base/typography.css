@@ -1,0 +1,120 @@
+/* ===========================================================================
+   TYPOGRAPHY — three voices.
+     DISPLAY   Space Grotesk — statements, titles, large numerals
+     BODY      Manrope       — prose, navigation, controls
+     TECHNICAL DM Mono       — metadata, coordinates, states, labels
+   =========================================================================== */
+
+/* -- Display ------------------------------------------------------------- */
+.display-1,
+.display-2,
+.display-3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.display-1 { font-size: var(--text-display-1); line-height: var(--leading-display); }
+.display-2 { font-size: var(--text-display-2); line-height: var(--leading-tight); }
+.display-3 {
+  font-size: var(--text-display-3);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-title);
+}
+
+/* Deliberate breaks: each line of a statement headline is its own block, so
+   the break is authored rather than left to the browser. */
+.display-1 .line,
+.display-2 .line { display: block; }
+
+/* -- Statement -----------------------------------------------------------
+   The hero voice, and the hero voice only.
+
+   Set in DM Mono rather than in the display face. Monospace at display size
+   is the single loudest thing about Artemis's identity: it reads as an
+   instrument printing a line rather than as a brand announcing itself, and
+   the even rhythm of the characters is what makes the three lines stack.
+
+   Everything else on the page stays in Space Grotesk — the statement is an
+   exception, not a second display face. */
+.statement {
+  font-family: var(--font-mono);
+  font-size: var(--text-statement);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.statement .line { display: block; }
+
+/* Title — card and subsection headings. Sentence-cased, not shouted. */
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-title);
+  text-wrap: balance;
+}
+
+/* Large numerals — section indices, scores, counts. */
+.numeral {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+/* -- Body ---------------------------------------------------------------- */
+.lead {
+  font-size: var(--text-lead);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+.prose {
+  color: var(--text-secondary);
+  max-width: var(--measure-wide);
+  text-wrap: pretty;
+}
+
+.prose + .prose { margin-top: var(--space-4); }
+
+.small { font-size: var(--text-small); line-height: 1.55; }
+
+/* -- Technical ------------------------------------------------------------ */
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: var(--leading-mono);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mono--sm     { font-size: var(--text-mono-sm); letter-spacing: var(--tracking-label); }
+.mono--bright { color: var(--text-secondary); }
+.mono--mint   { color: var(--color-mint); }
+.mono--acid   { color: var(--color-acid); }
+.mono--coral  { color: var(--color-coral); }
+.mono--violet { color: var(--color-violet); }
+
+/* Value pair: LABEL / VALUE, the recurring Artemis metadata unit. */
+.datum { display: flex; align-items: baseline; gap: var(--space-2); }
+.datum__key   { color: var(--text-muted); }
+.datum__value { color: var(--text-secondary); }
+.datum__sep   { color: rgb(var(--rgb-muted) / 0.55); }
+
+/* Accent word inside a display headline. */
+.accent-mint   { color: var(--color-mint); }
+.accent-acid   { color: var(--color-acid); }
+.accent-coral  { color: var(--color-coral); }
+.accent-violet { color: var(--color-violet); }

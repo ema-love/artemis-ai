@@ -1,0 +1,19 @@
+/* ===========================================================================
+   SECTION 04 — LAGOS TECHNOLOGY MAP
+   =========================================================================== */
+
+.lagos { position: relative; overflow: hidden; }
+
+.lagos__bloom {
+  width: min(680px, 80vw);
+  height: min(680px, 80vw);
+  bottom: -22%;
+  left: -12%;
+}
+
+.lagos__head-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}

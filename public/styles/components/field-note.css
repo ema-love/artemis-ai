@@ -1,0 +1,152 @@
+/* ===========================================================================
+   FIELD NOTE — the science voice. Notebook, not textbook.
+   Lives on paper; annotations, ruled hairlines, marginal labels.
+   =========================================================================== */
+
+.note {
+  position: relative;
+  background-color: var(--surface-base);
+  border: var(--border-width) solid var(--border-hairline-strong);
+  border-radius: var(--radius-1);
+  padding: clamp(var(--space-5), 3.4vw, var(--space-8));
+}
+
+.note__stamp {
+  display: inline-flex;
+  justify-self: start;   /* .note is a grid; without this the stamp stretches */
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border-paper-strong);
+  border-radius: var(--radius-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-violet);
+  line-height: 1;
+}
+
+.note__question {
+  font-family: var(--font-display);
+  font-size: var(--text-display-3);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+/* Annotated observation rows: a marginal mono label beside the finding. */
+.observation {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-5);
+  border-top: var(--border-width) solid var(--border-hairline);
+}
+
+@media (min-width: 768px) {
+  .observation {
+    grid-template-columns: 12ch minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: baseline;
+  }
+}
+
+.observation__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-violet);
+  line-height: 1.6;
+}
+
+.observation__body { color: var(--text-secondary); }
+
+.observation__body strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* "Did you know" — a marginal aside, set apart by a heavy left rule. */
+.aside-note {
+  border-left: 2px solid var(--color-violet);
+  padding: var(--space-4) 0 var(--space-4) var(--space-5);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.aside-note__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-violet);
+}
+
+.aside-note__body { color: var(--text-primary); font-size: var(--text-lead); line-height: 1.45; }
+
+/* -- Diagram --------------------------------------------------------------- */
+.diagram {
+  border: var(--border-width) solid var(--border-hairline);
+  border-radius: var(--radius-1);
+  background-color: rgb(var(--rgb-ink) / 0.03);
+  padding: var(--space-5);
+}
+
+.diagram svg { width: 100%; height: auto; }
+
+.diagram__caption {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.dg-line   { stroke: rgb(var(--rgb-ink) / 0.4);  stroke-width: 1; fill: none; }
+.dg-hair   { stroke: rgb(var(--rgb-ink) / 0.22); stroke-width: 1; fill: none; }
+.dg-solid  { fill: rgb(var(--rgb-ink) / 0.10); }
+.dg-water  { fill: rgb(var(--rgb-violet) / 0.14); }
+.dg-accent { stroke: var(--color-coral-ink); stroke-width: 1.25; fill: none; }
+.dg-violet { stroke: var(--color-violet-ink); stroke-width: 1.25; fill: none; }
+.dg-text   { fill: rgb(var(--rgb-ink) / 0.65); font-family: var(--font-mono);
+             font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; }
+
+/* -- Secondary notes ------------------------------------------------------- */
+.note-strip {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 768px) {
+  .note-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+}
+
+.note-mini {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--border-paper-strong);
+  transition: border-color var(--dur-base) var(--ease-out);
+}
+
+.note-mini:hover { border-top-color: var(--color-violet); }
+
+.note-mini__q {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.note-mini__a { color: var(--text-secondary); font-size: var(--text-small); }

@@ -1,0 +1,72 @@
+/* ===========================================================================
+   FOOTER — a colophon, not a sitemap dump.
+   =========================================================================== */
+
+.footer {
+  background-color: var(--color-ink);
+  border-top: var(--border-width) solid var(--border-hairline-strong);
+  padding-block: clamp(var(--space-8), 7vw, var(--space-10)) var(--space-6);
+}
+
+.footer__top {
+  display: grid;
+  gap: clamp(var(--space-7), 5vw, var(--space-9));
+}
+
+@media (min-width: 900px) {
+  .footer__top { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); }
+}
+
+.footer__brand { display: grid; gap: var(--space-5); align-content: start; }
+
+.footer__statement {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1rem + 1.8vw, 2.25rem);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+  max-width: 16ch;
+}
+
+.footer__col { display: grid; gap: var(--space-4); align-content: start; }
+
+.footer__col-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-width) solid var(--border-hairline);
+}
+
+.footer__links { display: grid; gap: var(--space-3); }
+
+.footer__link {
+  font-size: var(--text-small);
+  color: var(--text-secondary);
+  width: fit-content;
+  transition: color var(--dur-fast) var(--ease-out), translate var(--dur-base) var(--ease-out);
+}
+
+.footer__link:hover { color: var(--color-mint); translate: var(--space-1) 0; }
+
+.footer__bottom {
+  margin-top: clamp(var(--space-7), 5vw, var(--space-9));
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--border-hairline);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.footer__legal {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}

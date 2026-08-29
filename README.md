@@ -3,7 +3,7 @@
 An intelligence system for the connected world: cyber awareness, everyday
 digital safety, and a field guide to the science and technology of Lagos.
 
-> **Status — Phase 05 (agent orchestration).**
+> **Status — Phase 06 (the Command Centre).**
 > Artemis now routes each message through a real pipeline — intent routing, a
 > safety gate, controlled tools, the model, and a response review — behind the
 > same chat API. Authentication (scrypt + HTTP-only sessions), the design
@@ -11,6 +11,11 @@ digital safety, and a field guide to the science and technology of Lagos.
 > and paid capabilities like live web search are **not built or not available
 > yet** — and Artemis says so rather than pretending. See
 > [Build status](#build-status).
+>
+> The authenticated product is now real: onboarding, a Command Centre, working
+> chat wired to the orchestration pipeline, conversation history, saved items,
+> an educational security check, the Lagos Field Guide, profile and settings —
+> all per-user and session-scoped.
 
 ---
 
@@ -201,6 +206,34 @@ Agent selection respects a lens the user explicitly picks in the UI; `"auto"`
 lets Artemis route the message herself. A detected crisis overrides the lens to
 the safety specialist regardless.
 
+## The Command Centre
+
+The authenticated product (MP06). A persistent shell — sidebar, header, mobile
+drawer — with a client-routed content area, so an open conversation survives
+moving between pages. Three resolved states before any private content renders
+(checking → signed-out → app), so the dashboard never flashes before auth is
+known.
+
+- **Onboarding** — three short, skippable steps stored as account preferences.
+- **Ask Artemis** — the one dominant action; suggestions hand a question to the
+  chat, where the orchestration pipeline routes it.
+- **Chat** — editorial message blocks (not blue/grey bubbles), an honest
+  thinking state, graceful errors with retry, and a save action. Model output
+  is rendered through a **safe markdown renderer** that escapes first — a reply
+  is untrusted content and can never inject markup.
+- **Conversations / Saved** — real per-user data; delete confirms first.
+- **Security Health** — the Artemis Safety Check: a transparent self-assessment
+  (every point traces to an answer), with `UNKNOWN` for anything unanswered —
+  never a fake "device 92% secure".
+- **Field Guide** — real curated data (the districts, verified field notes with
+  sources); no invented places.
+- **Profile / Settings** — real preferences; privacy controls that need durable
+  storage are shown honestly as not-yet-wired rather than as dead buttons.
+
+**Every per-user route derives identity from the session, never from a
+client-supplied id** (MP06 §62–63). A user can only ever reach their own data —
+one user's conversation is a 404 to another, verified by test.
+
 ## Authentication
 
 Sign-up and sign-in are real. What is *mocked* is only the persistence — the
@@ -239,6 +272,11 @@ you out). The real Command Centre is Phase 04.
 | `POST` | `/api/auth/login` | Verify credentials, open a session |
 | `POST` | `/api/auth/logout` | Revoke the session |
 | `GET` | `/api/auth/me` | Who is signed in (or `null`) |
+| `GET/DELETE` | `/api/conversations[/:id]` | The user's history (scoped) |
+| `GET/POST/DELETE` | `/api/saved[/:id]` | The user's saved collection |
+| `GET/PATCH` | `/api/profile` | Name, counts, preferences |
+| `GET/PATCH` | `/api/settings` | Preferences + onboarding state |
+| `GET/POST` | `/api/security-health` | The educational safety self-check |
 
 **`POST /api/chat`**
 
@@ -308,7 +346,7 @@ passing suite does not claim the model itself was tested.
 | 01 | Design system + landing page | **complete** |
 | 02 | Frontend architecture + Gemini intelligence layer | **complete** |
 | 03 | Authentication (login, signup, real sessions) | **complete** |
-| 04 | Dashboard — the Command Centre | not started |
+| 04 | Dashboard — the Command Centre | **complete** |
 | 05 | Agent orchestration, tools, safety pipeline | **complete** |
 | 06 | Specialist agent depth | in place; extends later |
 | 07 | Knowledge systems, maps, live web search | architected; web search needs a paid key |

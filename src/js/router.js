@@ -52,7 +52,7 @@ export function createRouter(routes, { root = '/dashboard' } = {}) {
     if (!link.pathname.startsWith(root)) return;   // leave the shell entirely
 
     event.preventDefault();
-    navigate(link.pathname);
+    navigate(link.pathname + link.search);
   };
 
   window.addEventListener('popstate', onPopState);
@@ -73,9 +73,13 @@ export function createRouter(routes, { root = '/dashboard' } = {}) {
 }
 
 export function navigate(path, { replace = false } = {}) {
-  const target = normalise(path);
-  if (target === current?.path && !replace) return;
-  history[replace ? 'replaceState' : 'pushState']({ path: target }, '', target);
+  const raw = String(path);                     // may carry a ?query
+  const target = normalise(raw);                // route match ignores the query
+  const here = location.pathname + location.search;
+  if (raw === here && !replace) return;
+  // Push the RAW path so the query survives in the URL and reaches the view;
+  // resolve by the normalised path so the route table still matches.
+  history[replace ? 'replaceState' : 'pushState']({ path: target }, '', raw);
   resolve(target, { replace });
 }
 

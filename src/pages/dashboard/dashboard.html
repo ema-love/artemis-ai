@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Command Centre — Artemis AI</title>
-  <meta name="description" content="Artemis AI — Command Centre.">
+  <meta name="description" content="Your Artemis Command Centre.">
   <meta name="theme-color" content="#050907">
   <meta name="color-scheme" content="dark">
   <meta name="robots" content="noindex">
@@ -14,82 +14,115 @@
   <link rel="preload" href="/assets/fonts/manrope-400-700.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/components/field/field.css">
   <link rel="stylesheet" href="/pages/dashboard/dashboard.css">
   <script type="module" src="/pages/dashboard/dashboard.js"></script>
 </head>
 
 <body>
+  <a class="skip-link" href="#view">Skip to content</a>
   <div class="grain" aria-hidden="true"></div>
 
   <!--
-    PHASE 03 PLACEHOLDER — this is NOT the Command Centre.
+    The Command Centre is one document with a persistent shell (sidebar +
+    header) and a client-routed content area (#view). Sub-views swap inside the
+    shell so an open conversation survives navigation between /dashboard/*
+    pages — see docs/ARCHITECTURE.md on the hybrid routing split.
 
-    It exists to prove the authentication loop works end to end: it reads the
-    session via /api/auth/me, greets the signed-in user, and signs them out.
-    The real Command Centre (sidebar, agent switching, chat, security health,
-    discovery) is Phase 04. Nothing here pretends to be that.
+    Three top-level states, resolved before anything private renders (MP06 §61):
+    checking, signed-out, and the app itself. Private content never flashes
+    while the session is being checked.
   -->
-  <main class="gate" id="main">
-    <!-- While the session check is in flight. -->
-    <div class="gate__state" data-state="loading" hidden>
-      <p class="mono">Checking your session…</p>
-    </div>
 
-    <!-- When nobody is signed in. The client guards the view; the API guards
-         itself — this is a convenience redirect, not the security boundary. -->
-    <div class="gate__state" data-state="signed-out" hidden>
-      <div class="gate__card">
-        <span class="brand__mark gate__mark" data-graphic="mark-full" aria-hidden="true"></span>
-        <h1 class="gate__title">You're not signed in</h1>
-        <p class="gate__body">The Command Centre needs an account.</p>
-        <div class="gate__actions">
-          <a class="btn btn--primary" href="/login">Sign in</a>
-          <a class="btn btn--secondary" href="/signup">Create account</a>
-        </div>
+  <!-- Checking the session. -->
+  <div class="boot" data-boot>
+    <p class="boot__label mono">Connecting to Artemis…</p>
+  </div>
+
+  <!-- No valid session → a calm gate (the API enforces this too). -->
+  <div class="boot" data-signed-out hidden>
+    <div class="boot__card">
+      <span class="brand__mark boot__mark" data-graphic="mark-full" aria-hidden="true"></span>
+      <h1 class="boot__title">You're not signed in</h1>
+      <p class="boot__body">The Command Centre needs an account.</p>
+      <div class="row">
+        <a class="btn btn--primary" href="/login">Sign in</a>
+        <a class="btn btn--secondary" href="/signup">Create account</a>
       </div>
     </div>
+  </div>
 
-    <!-- Signed in. Proves the whole loop. -->
-    <div class="gate__state" data-state="signed-in" hidden>
-      <div class="gate__card gate__card--wide">
-        <p class="meta">
-          <span class="meta__index">Artemis</span>
-          <span class="meta__rule" aria-hidden="true"></span>
-          Session active
-        </p>
-
-        <h1 class="gate__title">Welcome back, <span data-user-name>explorer</span>.</h1>
-
-        <p class="gate__body">
-          Your account is real and your session is live — you're signed in with an
-          HTTP-only cookie, and this page confirmed it by asking the server who you
-          are. That's the whole of Phase 03 working.
-        </p>
-
-        <div class="gate__notice">
-          <p class="gate__notice-label">Not built yet</p>
-          <p class="gate__notice-body">
-            This is a placeholder, not the Command Centre. The workspace —
-            Cyber Sentinel, Digital Safety, the Lagos Field Guide, your security
-            health and saved discoveries — arrives in Phase 04.
-          </p>
-        </div>
-
-        <dl class="gate__facts">
-          <div><dt class="gate__fact-key">Signed in as</dt><dd class="gate__fact-value" data-user-email>—</dd></div>
-          <div><dt class="gate__fact-key">Member since</dt><dd class="gate__fact-value" data-user-since>—</dd></div>
-          <div><dt class="gate__fact-key">Session</dt><dd class="gate__fact-value gate__fact-value--mint">HTTP-only cookie</dd></div>
-        </dl>
-
-        <div class="gate__actions">
-          <a class="btn btn--secondary" href="/">Back to site</a>
-          <button class="btn btn--ghost" type="button" data-logout>
-            Sign out
-            <svg class="icon icon--sm btn__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </button>
-        </div>
+  <!-- The app. Hidden until auth resolves. -->
+  <div class="app" data-app hidden>
+    <!-- Sidebar (desktop) / drawer (mobile) -->
+    <aside class="rail-nav" data-sidebar aria-label="Command Centre navigation">
+      <div class="rail-nav__brand">
+        <a class="brand" href="/dashboard">
+          <span class="brand__mark" data-graphic="mark-compact" aria-hidden="true"></span>
+          <span class="brand__word">Artemis <span class="brand__word-ai">AI</span></span>
+        </a>
       </div>
-    </div>
-  </main>
+
+      <nav class="rail-nav__scroll" aria-label="Sections">
+        <a class="rail-nav__item" href="/dashboard" data-nav-item>
+          <span class="rail-nav__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+          </span>Command Centre
+        </a>
+
+        <p class="rail-nav__group">Explore</p>
+        <a class="rail-nav__item rail-nav__item--mint" href="/dashboard/cyber" data-nav-item>
+          <span class="rail-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon"><path d="M12 3.2 19.5 6v6.1c0 4.2-3 7-7.5 8.7-4.5-1.7-7.5-4.5-7.5-8.7V6z"/></svg></span>Cyber Sentinel
+        </a>
+        <a class="rail-nav__item rail-nav__item--coral" href="/dashboard/safety" data-nav-item>
+          <span class="rail-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="3"/><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/></svg></span>Digital Safety
+        </a>
+        <a class="rail-nav__item rail-nav__item--violet" href="/dashboard/field-guide" data-nav-item>
+          <span class="rail-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon"><path d="M9 4.5 3.5 7v12.5L9 17l6 2.5 5.5-2.5V4.5L15 7 9 4.5z"/><path d="M9 4.5V17M15 7v12.5"/></svg></span>Lagos Field Guide
+        </a>
+
+        <p class="rail-nav__group">Your space</p>
+        <a class="rail-nav__item" href="/dashboard/conversations" data-nav-item>
+          <span class="rail-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon"><path d="M4 5h16v10H9l-4 4V5z"/></svg></span>Conversations
+        </a>
+        <a class="rail-nav__item" href="/dashboard/saved" data-nav-item>
+          <span class="rail-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon"><path d="M6 3h12v18l-6-4-6 4V3z"/></svg></span>Saved
+        </a>
+        <a class="rail-nav__item" href="/dashboard/security" data-nav-item>
+          <span class="rail-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon"><path d="M12 3.2 19.5 6v6.1c0 4.2-3 7-7.5 8.7-4.5-1.7-7.5-4.5-7.5-8.7V6z"/><path d="M9.3 12.2l1.9 1.9 3.6-3.9"/></svg></span>Security Health
+        </a>
+
+        <p class="rail-nav__group">Account</p>
+        <a class="rail-nav__item" href="/dashboard/profile" data-nav-item>
+          <span class="rail-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>Profile
+        </a>
+        <a class="rail-nav__item" href="/dashboard/settings" data-nav-item>
+          <span class="rail-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>Settings
+        </a>
+        <button class="rail-nav__item rail-nav__item--button" type="button" data-logout>
+          <span class="rail-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon"><path d="M9 21H5V3h4M14 16l5-4-5-4M19 12H9"/></svg></span>Log out
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Mobile top bar -->
+    <header class="app__topbar">
+      <button class="app__menu" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <a class="brand" href="/dashboard">
+        <span class="brand__mark" data-graphic="mark-compact" aria-hidden="true"></span>
+        <span class="brand__word">Artemis <span class="brand__word-ai">AI</span></span>
+      </a>
+    </header>
+
+    <span class="app__scrim" data-scrim hidden></span>
+
+    <!-- Client-routed content -->
+    <main class="app__main" id="view" data-view tabindex="-1"></main>
+
+    <!-- Toasts (MP06 §35, §70) -->
+    <div class="toasts" data-toasts aria-live="polite" aria-atomic="false"></div>
+  </div>
 </body>
 </html>

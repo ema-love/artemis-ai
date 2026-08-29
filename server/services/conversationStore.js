@@ -103,6 +103,36 @@ export const conversationStore = {
     return turns.reverse();
   },
 
+  /**
+   * List a user's conversations, newest first, as lightweight summaries.
+   * Scoped by userId — the caller passes the AUTHENTICATED user's id, never a
+   * client-supplied one. A conversation with a null userId (anonymous) is
+   * never returned to a signed-in user.
+   */
+  listForUser(userId, { limit = 50 } = {}) {
+    const out = [];
+    for (const c of conversations.values()) {
+      if (userId && c.userId === userId) {
+        out.push({
+          id: c.id, agent: c.agent, title: c.title,
+          createdAt: c.createdAt, updatedAt: c.updatedAt,
+          messageCount: c.messages.length,
+          preview: c.messages.find((m) => m.role === 'user')?.content?.slice(0, 100) ?? null,
+        });
+      }
+    }
+    return out.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1)).slice(0, limit);
+  },
+
+  /** True when the conversation exists AND belongs to this user. */
+  ownedBy(id, userId) {
+    const c = conversations.get(id);
+    return Boolean(c && userId && c.userId === userId);
+  },
+
+  /** Delete one conversation. Caller must have verified ownership first. */
+  remove(id) { return conversations.delete(id); },
+
   /** Test/dev helper. */
   _clear() { conversations.clear(); },
 };

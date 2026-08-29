@@ -25,6 +25,7 @@ import { apiLimiter } from './middleware/rateLimiter.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import { chatRouter } from './routes/chat.js';
 import { authRouter } from './routes/auth.js';
+import { dashboardRouter } from './routes/dashboard.js';
 import { agentsRouter } from './routes/agents.js';
 import { healthRouter } from './routes/health.js';
 import { cookieParser } from './middleware/cookies.js';
@@ -97,6 +98,10 @@ export function createApp() {
   api.use('/agents', agentsRouter);
   api.use('/auth', authRouter);
   api.use('/chat', chatRouter);
+  // Mounted last, at '/', so specific routers (health, agents, auth, chat)
+  // match first and unknown paths fall through to the 404 handler. Each route
+  // guards itself with requireAuth.
+  api.use('/', dashboardRouter);
   app.use('/api', api);
 
   // -- Static site --------------------------------------------------------

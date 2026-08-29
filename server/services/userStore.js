@@ -47,10 +47,37 @@ export const userStore = {
       email: email.trim(),
       passwordHash,
       createdAt: now,
+      // Onboarding + settings live on the user record. Non-sensitive
+      // preferences only; never anything secret.
+      preferences: {
+        onboarded: false,
+        interests: [],          // from onboarding step 1
+        responseStyle: null,    // 'quick' | 'proper' | 'examples' | 'explore'
+        reducedMotion: false,
+      },
     };
     usersById.set(user.id, user);
     idByEmail.set(key(email), user.id);
     return user;
+  },
+
+  /** Update mutable profile fields (name only for now). Email is identity. */
+  updateProfile(id, { name }) {
+    const user = usersById.get(id);
+    if (!user) return null;
+    if (typeof name === 'string' && name.trim()) user.name = name.trim();
+    return user;
+  },
+
+  /** Merge preference patch. Only known keys are accepted. */
+  setPreferences(id, patch) {
+    const user = usersById.get(id);
+    if (!user) return null;
+    const allowed = ['onboarded', 'interests', 'responseStyle', 'reducedMotion'];
+    for (const key of allowed) {
+      if (key in patch) user.preferences[key] = patch[key];
+    }
+    return user.preferences;
   },
 
   /** Test/dev helper. */
@@ -64,5 +91,8 @@ export const userStore = {
  */
 export function toPublicUser(user) {
   if (!user) return null;
-  return { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt };
+  return {
+    id: user.id, name: user.name, email: user.email, createdAt: user.createdAt,
+    preferences: user.preferences ?? { onboarded: false, interests: [], responseStyle: null, reducedMotion: false },
+  };
 }

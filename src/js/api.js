@@ -149,13 +149,27 @@ export const api = {
   /** Who is signed in, from the session cookie. { user: null } when nobody is. */
   me: () => request('/auth/me'),
 
-  /* -- NOT IMPLEMENTED ----------------------------------------------------
-     Declared so callers can be written against the final shape. Each throws
-     rather than returning plausible-looking fake data. */
+  /* -- Dashboard (Phase 06) · all per-user, session-scoped ---------------- */
 
-  getProfile:        () => notImplemented('getProfile', '04'),
-  getSecurityHealth: () => notImplemented('getSecurityHealth', '04'),
-  getDiscoveries:    () => notImplemented('getDiscoveries', '08'),
+  listConversations: () => request('/conversations'),
+  getConversation:   (id) => request(`/conversations/${encodeURIComponent(id)}`),
+  deleteConversation:(id) => request(`/conversations/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  listSaved:  () => request('/saved'),
+  addSaved:   (item) => request('/saved', { method: 'POST', body: item }),
+  removeSaved:(id) => request(`/saved/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  getProfile:   () => request('/profile'),
+  patchProfile: (patch) => request('/profile', { method: 'PATCH', body: patch }),
+
+  getSettings:   () => request('/settings'),
+  patchSettings: (patch) => request('/settings', { method: 'PATCH', body: patch }),
+
+  getSecurityQuestions: () => request('/security-health'),
+  runSecurityCheck:     (answers) => request('/security-health', { method: 'POST', body: { answers } }),
+
+  /* -- NOT IMPLEMENTED ---------------------------------------------------- */
+  getDiscoveries: () => notImplemented('getDiscoveries', '07'),
 };
 
 function notImplemented(name, phase) {

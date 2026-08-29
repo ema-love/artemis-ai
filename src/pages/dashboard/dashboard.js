@@ -1,55 +1,83 @@
 /**
- * Phase 03 auth gate controller (placeholder for the Phase 04 Command Centre).
+ * Command Centre entry point.
  *
- * Drives the three states — loading, signed-out, signed-in — from the real
- * session. This is the proof that authentication works end to end: it asks the
- * server who is signed in, renders accordingly, and can sign out.
+ * Resolves the three top-level states before any private content renders
+ * (MP06 §61): checking → signed-out → app. Then it boots the shell (sidebar,
+ * logout, mobile drawer), loads the agent list, and hands off to the client
+ * router, which swaps sub-views inside the shell.
  *
- * The redirect for a signed-out visitor is a convenience, not the security
- * boundary. The boundary is server-side: every protected API route enforces
- * requireAuth regardless of what this page chooses to show.
+ * A signed-out visitor is redirected to /login. This is a convenience; the
+ * real boundary is server-side — every /api dashboard route requires a session.
  */
 
 import { bootApp } from '../../js/app.js';
 import { auth } from '../../js/auth.js';
+import { getState, update } from '../../js/state.js';
+import { loadAgents } from '../../data/agents.js';
+import { mountGraphics } from '../../graphics/index.js';
 import { qs, qsa } from '../../js/dom.js';
-
-bootApp();
-
-const states = new Map(qsa('[data-state]').map((el) => [el.dataset.state, el]));
-
-function show(name) {
-  for (const [key, el] of states) el.hidden = key !== name;
-}
-
-function fill(user) {
-  qs('[data-user-name]').textContent = user.name;
-  qs('[data-user-email]').textContent = user.email;
-  const since = new Date(user.createdAt);
-  qs('[data-user-since]').textContent = Number.isNaN(since.getTime())
-    ? '—'
-    : since.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-}
+import { createRouter } from '../../js/router.js';
+import { routes } from './routes.js';
 
 async function start() {
-  show('loading');
   const user = await auth.init();
 
   if (!user) {
-    show('signed-out');
+    // No session. Show the calm gate briefly, then send them to sign in.
+    reveal('[data-signed-out]');
+    mountGraphics(qs('[data-signed-out]'));
+    setTimeout(() => { window.location.assign('/login'); }, 1200);
     return;
   }
 
-  fill(user);
-  show('signed-in');
+  await loadAgents();
+  update({ currentAgent: getState().currentAgent ?? 'auto' });
 
-  qs('[data-logout]').addEventListener('click', async (event) => {
-    const button = event.currentTarget;
-    button.disabled = true;
-    await auth.logout();
-    // Full navigation so the landing page loads its own document cleanly.
-    window.location.assign('/');
-  });
+  reveal('[data-app]');
+  bootApp();                 // mark, motion, graphics inside the shell
+  wireShell();
+
+  // New users who have not finished onboarding start there (MP06 §10). Set the
+  // path BEFORE the router resolves, so it renders onboarding directly instead
+  // of rendering the Command Centre and then racing a redirect over it.
+  if (!user.preferences?.onboarded && location.pathname === '/dashboard') {
+    history.replaceState({}, '', '/dashboard/welcome');
+  }
+
+  createRouter(routes, { root: '/dashboard' });
 }
 
-start();
+function reveal(selector) {
+  qs('[data-boot]').hidden = true;
+  qs(selector).hidden = false;
+}
+
+function wireShell() {
+  // Logout (both sidebar buttons share the data-logout hook).
+  qsa('[data-logout]').forEach((button) => button.addEventListener('click', async () => {
+    button.disabled = true;
+    await auth.logout();
+    window.location.assign('/');
+  }));
+
+  // Mobile drawer.
+  const sidebar = qs('[data-sidebar]');
+  const toggle = qs('[data-sidebar-toggle]');
+  const scrim = qs('[data-scrim]');
+  const setOpen = (open) => {
+    sidebar.dataset.open = String(open);
+    toggle.setAttribute('aria-expanded', String(open));
+    scrim.hidden = !open;
+  };
+  toggle?.addEventListener('click', () => setOpen(sidebar.dataset.open !== 'true'));
+  scrim?.addEventListener('click', () => setOpen(false));
+  // Close the drawer after navigating within it.
+  qsa('[data-nav-item]', sidebar).forEach((item) => item.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', start, { once: true });
+} else {
+  start();
+}

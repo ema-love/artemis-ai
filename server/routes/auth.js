@@ -22,3 +22,4 @@ authRouter.post('/signup', authLimiter, validateSignupRequest, postSignup);
 authRouter.post('/login', authLimiter, validateLoginRequest, postLogin);
 authRouter.post('/logout', postLogout);
 authRouter.get('/me', getMe);
+authRouter.get('/session', getMe);   // MP06 §64 alias

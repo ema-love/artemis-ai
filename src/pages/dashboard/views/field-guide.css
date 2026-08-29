@@ -1,0 +1,57 @@
+/* ===========================================================================
+   FIELD GUIDE — editorial field notebook + quiet scientific interface.
+   =========================================================================== */
+.fg-head { display: grid; gap: var(--space-4); margin-bottom: clamp(var(--space-7), 5vw, var(--space-9)); max-width: 60ch; }
+.fg-title { font-family: var(--font-display); font-size: var(--text-display-2); font-weight: 500;
+  text-transform: uppercase; letter-spacing: var(--tracking-display); line-height: var(--leading-tight); max-width: 22ch; }
+.fg-sub { color: var(--text-secondary); }
+.fg-search { margin-top: var(--space-3); width: 100%; max-width: 420px; padding: var(--space-3) var(--space-4); min-height: 46px;
+  background: var(--surface-inset); border: var(--border-width) solid var(--border-hairline-strong);
+  border-radius: var(--radius-1); color: var(--text-primary); }
+.fg-search:focus-visible { outline: none; border-color: var(--color-violet); box-shadow: 0 0 0 3px rgb(var(--rgb-violet) / .16); }
+
+.fg-section { margin-bottom: clamp(var(--space-8), 6vw, var(--space-10)); }
+.fg-section__title { font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: var(--tracking-label);
+  text-transform: uppercase; color: var(--text-muted); padding-bottom: var(--space-4); margin-bottom: var(--space-5);
+  border-bottom: var(--border-width) solid var(--border-hairline); }
+
+.fg-grid { display: grid; gap: var(--grid-gap); }
+@media (min-width: 640px) { .fg-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { .fg-grid { grid-template-columns: repeat(3, 1fr); } }
+
+.disc { position: relative; display: grid; gap: var(--space-3); align-content: start; overflow: hidden;
+  padding: var(--space-5); border: var(--border-width) solid var(--border-hairline); border-radius: var(--radius-1);
+  background: var(--surface-raised); }
+.disc:hover { border-color: rgb(var(--rgb-violet) / .3); }
+.disc__accent { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--color-violet); opacity: .6; }
+.disc__head { display: flex; align-items: center; justify-content: space-between; }
+.disc__cat { font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: var(--tracking-label);
+  text-transform: uppercase; color: var(--color-violet); }
+.disc__save { color: var(--text-muted); width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-1); }
+.disc__save:hover { color: var(--color-violet); }
+.disc__save.is-saved { color: var(--color-violet); }
+.disc__name { font-family: var(--font-display); font-size: var(--text-title); font-weight: 500; text-transform: uppercase; letter-spacing: var(--tracking-title); }
+.disc__body { color: var(--text-secondary); font-size: var(--text-small); }
+.disc__coords { font-family: var(--font-mono); font-size: var(--text-mono-sm); color: var(--color-violet); }
+.disc__source { font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: var(--tracking-label);
+  text-transform: uppercase; color: var(--text-muted); }
+.disc__verify { color: var(--text-secondary); }
+
+.fg-notes { display: grid; gap: var(--space-5); }
+@media (min-width: 800px) { .fg-notes { grid-template-columns: 1fr 1fr; } }
+.fnote { padding: clamp(var(--space-5), 3vw, var(--space-6)); border: var(--border-width) solid var(--border-hairline);
+  border-radius: var(--radius-1); background: var(--surface-raised); display: grid; gap: var(--space-3); align-content: start; }
+.fnote__num { font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: var(--tracking-label);
+  text-transform: uppercase; color: var(--color-violet); }
+.fnote__title { font-family: var(--font-display); font-size: var(--text-title); font-weight: 500;
+  text-transform: uppercase; letter-spacing: var(--tracking-title); line-height: var(--leading-snug); }
+.fnote__teaser { color: var(--text-secondary); }
+.fnote__more summary { cursor: pointer; color: var(--color-violet); font-family: var(--font-mono); font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label); text-transform: uppercase; margin-top: var(--space-2); }
+.fnote__more summary:hover { color: var(--text-primary); }
+.fnote__content { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+.fnote__content p { color: var(--text-secondary); }
+.fnote__label { font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: var(--tracking-label);
+  text-transform: uppercase; color: var(--color-violet); margin-top: var(--space-3); }
+.fnote__source { color: var(--text-muted) !important; font-size: var(--text-small); }
+.fnote__stype { font-family: var(--font-mono); font-size: var(--text-mono-sm); color: var(--color-mint); }

@@ -25,3 +25,7 @@ npm-debug.log*
 # Coverage
 coverage/
 .nyc_output/
+
+# Database (SQLite) — local data, never committed
+/data/*.db
+/data/*.db-*

@@ -17,6 +17,7 @@ import {
   getProfile, patchProfile,
   getSettings, patchSettings,
   getSecurityQuestions, postSecurityCheck,
+  clearConversations, deleteAccount,
 } from '../controllers/dashboardController.js';
 
 export const dashboardRouter = Router();
@@ -25,6 +26,9 @@ const auth = requireAuth;
 dashboardRouter.get('/conversations', auth, listConversations);
 dashboardRouter.get('/conversations/:id', auth, getConversation);
 dashboardRouter.delete('/conversations/:id', auth, deleteConversation);
+dashboardRouter.delete('/conversations', auth, clearConversations);   // clear all
+
+dashboardRouter.delete('/account', auth, deleteAccount);              // delete account
 
 dashboardRouter.get('/saved', auth, listSaved);
 dashboardRouter.post('/saved', auth, addSaved);

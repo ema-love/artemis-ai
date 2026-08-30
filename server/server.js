@@ -10,8 +10,10 @@
 import { createApp } from './app.js';
 import { env, validateEnv } from './config/env.js';
 import { logger } from './lib/logger.js';
+import { getDb, closeDb } from './db/db.js';
 
 validateEnv();   // warns in development, throws in production
+getDb();         // open the database and apply the schema before serving
 
 const app = createApp();
 const server = app.listen(env.PORT, env.HOST, () => {
@@ -31,7 +33,7 @@ process.on('unhandledRejection', (reason) => {
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
     logger.info(`Received ${signal}, shutting down`);
-    server.close(() => process.exit(0));
+    server.close(() => { closeDb(); process.exit(0); });
     // If connections do not drain promptly, force the exit.
     setTimeout(() => process.exit(1), 10_000).unref();
   });

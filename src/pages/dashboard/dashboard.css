@@ -217,3 +217,12 @@
   background: var(--surface-inset); border: var(--border-width) solid var(--border-hairline-strong);
   border-radius: var(--radius-1); color: var(--text-primary); }
 .conv-search__input:focus-visible { outline: none; border-color: var(--color-mint); box-shadow: 0 0 0 3px rgb(var(--rgb-mint) / .14); }
+
+/* -- Settings danger zone (Phase 08 — real deletion) ---------------------- */
+.set__danger { margin-top: var(--space-5); padding: var(--space-5);
+  border: var(--border-width) solid rgb(var(--rgb-coral) / .35); border-radius: var(--radius-1);
+  background: rgb(var(--rgb-coral) / .04); display: grid; gap: var(--space-2); }
+.set__danger-label { font-family: var(--font-mono); font-size: var(--text-mono-sm);
+  letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-coral); }
+.set__danger-btn { margin-top: var(--space-2); border-color: rgb(var(--rgb-coral) / .5); color: var(--color-coral); width: fit-content; }
+.set__danger-btn:hover { border-color: var(--color-coral); background: rgb(var(--rgb-coral) / .08); }

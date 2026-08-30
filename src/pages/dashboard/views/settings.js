@@ -2,9 +2,9 @@
  * Settings (MP06 §48–50). Real preferences via GET/PATCH /api/settings.
  *
  * Experience (response style, reduced motion), a transparent note on what
- * Artemis remembers, and account controls. Privacy controls that need
- * persistence that does not exist yet (clear history, delete account) are shown
- * honestly as not-yet-available rather than as dead buttons that pretend.
+ * Artemis remembers, and account controls. Since Phase 08 gave the app durable
+ * storage, the privacy controls are real: clear all conversations, and delete
+ * the account entirely — both destructive, both confirmed first (MP06 §67–68).
  */
 
 import { qs, qsa } from '../../../js/dom.js';
@@ -48,12 +48,18 @@ export async function render(container) {
 
       <section class="set__group">
         <h2 class="set__title">Privacy &amp; data</h2>
-        <p class="set__note" style="margin-bottom:var(--space-4)">Deleting individual conversations is on the Conversations page. Clearing everything at once and deleting your account need durable storage, which arrives in a later phase — they’re not wired up yet, so they’re not shown as buttons that do nothing.</p>
+        <p class="set__note" style="margin-bottom:var(--space-4)">Your conversations are yours. Delete one at a time on the Conversations page, or clear them all here.</p>
+        <button class="btn btn--secondary" type="button" data-clear-convos>Clear all conversations</button>
       </section>
 
       <section class="set__group">
         <h2 class="set__title">Account</h2>
         <button class="btn btn--secondary" type="button" data-logout-here>Log out</button>
+        <div class="set__danger">
+          <p class="set__danger-label">Delete account</p>
+          <p class="set__note">Permanently deletes your account, conversations and saved items. This cannot be undone.</p>
+          <button class="btn btn--secondary set__danger-btn" type="button" data-delete-account>Delete my account</button>
+        </div>
       </section>
     </div>`;
 
@@ -75,6 +81,24 @@ export async function render(container) {
   qs('[data-logout-here]', body).addEventListener('click', async () => {
     await auth.logout();
     window.location.assign('/');
+  });
+
+  // Clear all conversations — destructive, so confirm first (MP06 §67).
+  qs('[data-clear-convos]', body).addEventListener('click', async () => {
+    if (!confirm('Delete ALL your conversations? This can’t be undone.')) return;
+    try { const { removed } = await api.clearConversations(); toast(`Cleared ${removed} conversation${removed === 1 ? '' : 's'}.`); }
+    catch { toast('Couldn’t clear conversations just now.', { tone: 'coral' }); }
+  });
+
+  // Delete account — the most destructive action; require a typed confirmation.
+  qs('[data-delete-account]', body).addEventListener('click', async () => {
+    const typed = prompt('This permanently deletes your account and all your data. Type DELETE to confirm.');
+    if (typed !== 'DELETE') return;
+    try {
+      await api.deleteAccount();
+      update({ user: null });
+      window.location.assign('/');
+    } catch { toast('Couldn’t delete the account just now.', { tone: 'coral' }); }
   });
 }
 

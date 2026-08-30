@@ -1,71 +1,50 @@
 /**
- * Session store.
+ * Session store — SQLite-backed (Phase 08). Interface unchanged.
  *
- * ┌──────────────────────────────────────────────────────────────────────────┐
- * │  DEMO IMPLEMENTATION — in-memory. Sessions do NOT survive a restart, so    │
- * │  a restart signs everyone out. Phase 09 moves this to a shared store       │
- * │  (Redis or a database table); the interface does not change.               │
- * └──────────────────────────────────────────────────────────────────────────┘
- *
- * The design is a real opaque-token session, not a mock:
- *   · The token is 256 bits of CSPRNG output. It is the credential; it is not
- *     derived from the user and carries no data, so there is nothing in it to
- *     forge or tamper with.
- *   · It is looked up server-side on every request. Revocation is immediate —
- *     delete the record and the token is dead — which a self-contained JWT
- *     cannot offer without extra machinery.
- *   · Only the token ever reaches the browser, inside an HTTP-only cookie the
- *     page's JavaScript cannot read.
+ * Sessions now survive a restart, so a deploy no longer signs everyone out.
+ * The design is the same real opaque-token session: a 256-bit random token is
+ * the credential and the row key; it is looked up on every request and can be
+ * revoked instantly by deleting the row. Expiry slides on use. Expired rows are
+ * cleaned up lazily on read and could be swept periodically in production.
  */
 
 import { randomBytes } from 'node:crypto';
+import { getDb } from '../db/db.js';
 
-const sessions = new Map();
-
-/** How long a session lives. Refreshed on use (sliding expiry). */
 const TTL_MS = 7 * 24 * 60 * 60 * 1000;   // 7 days
 
 export const sessionStore = {
-  /** Create a session for a user and return its opaque token. */
   create(userId) {
     const token = randomBytes(32).toString('base64url');   // 256 bits
     const now = Date.now();
-    sessions.set(token, { userId, createdAt: now, expiresAt: now + TTL_MS });
+    getDb().prepare('INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
+      .run(token, userId, now, now + TTL_MS);
     return token;
   },
 
-  /**
-   * Resolve a token to a userId, or null if it is unknown or expired. Expired
-   * sessions are deleted on read, so the map does not accumulate dead entries
-   * for tokens that are still being presented.
-   */
+  /** Resolve a token to a userId, sliding its expiry. Null if unknown/expired. */
   resolve(token) {
     if (!token) return null;
-    const session = sessions.get(token);
-    if (!session) return null;
-    if (session.expiresAt < Date.now()) {
-      sessions.delete(token);
+    const db = getDb();
+    const row = db.prepare('SELECT user_id, expires_at FROM sessions WHERE token = ?').get(token);
+    if (!row) return null;
+    if (row.expires_at < Date.now()) {
+      db.prepare('DELETE FROM sessions WHERE token = ?').run(token);
       return null;
     }
-    // Sliding expiry: an active session keeps living.
-    session.expiresAt = Date.now() + TTL_MS;
-    return session.userId;
+    db.prepare('UPDATE sessions SET expires_at = ? WHERE token = ?').run(Date.now() + TTL_MS, token);
+    return row.user_id;
   },
 
-  /** Revoke one session (sign-out). Idempotent. */
   destroy(token) {
-    if (token) sessions.delete(token);
+    if (token) getDb().prepare('DELETE FROM sessions WHERE token = ?').run(token);
   },
 
-  /** Revoke every session for a user (e.g. "sign out everywhere", password change). */
   destroyAllForUser(userId) {
-    for (const [token, session] of sessions) {
-      if (session.userId === userId) sessions.delete(token);
-    }
+    getDb().prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
   },
 
   get ttlMs() { return TTL_MS; },
 
-  /** Test/dev helper. */
-  _clear() { sessions.clear(); },
+  _clear() { getDb().prepare('DELETE FROM sessions').run(); },
 };

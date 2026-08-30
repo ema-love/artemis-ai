@@ -1,98 +1,104 @@
 /**
- * User store.
+ * User store — now SQLite-backed (Phase 08).
  *
- * ┌──────────────────────────────────────────────────────────────────────────┐
- * │  DEMO IMPLEMENTATION — in-memory. Users do NOT survive a restart.         │
- * │                                                                          │
- * │  What is stored is real: a hashed password (scrypt, salted) and never a   │
- * │  plaintext one. The MOCK is the persistence, not the security. Phase 08   │
- * │  swaps the body of these methods for a database; the auth service that    │
- * │  calls them does not change.                                              │
- * └──────────────────────────────────────────────────────────────────────────┘
+ * The interface is unchanged from the in-memory version, which is the whole
+ * point of the store seam: authService and the dashboard controllers call the
+ * same methods and did not move. Only the body changed — rows instead of a Map.
  *
- * Email is the identity, matched case-insensitively (people capitalise
- * inconsistently), but stored in the form the user typed for display.
+ * A stored user still carries only a scrypt hash, never a plaintext password.
+ * Preferences are a JSON blob (non-sensitive only). Email is the identity,
+ * matched case-insensitively via the email_lower column.
  */
 
 import { randomUUID } from 'node:crypto';
+import { getDb } from '../db/db.js';
 
-const usersById = new Map();
-const idByEmail = new Map();   // lowercased email -> id
+const DEFAULT_PREFS = { onboarded: false, interests: [], responseStyle: null, reducedMotion: false };
 
-const key = (email) => String(email).trim().toLowerCase();
+/** Turn a DB row into the internal user object (preferences parsed). */
+function hydrate(row) {
+  if (!row) return null;
+  let preferences = DEFAULT_PREFS;
+  try { preferences = { ...DEFAULT_PREFS, ...JSON.parse(row.preferences) }; } catch { /* keep default */ }
+  return {
+    id: row.id, name: row.name, email: row.email,
+    passwordHash: row.password_hash, createdAt: row.created_at, preferences,
+  };
+}
 
 export const userStore = {
   findByEmail(email) {
-    const id = idByEmail.get(key(email));
-    return id ? usersById.get(id) : null;
+    const row = getDb().prepare('SELECT * FROM users WHERE email_lower = ?')
+      .get(String(email).trim().toLowerCase());
+    return hydrate(row);
   },
 
   findById(id) {
-    return usersById.get(id) ?? null;
+    return hydrate(getDb().prepare('SELECT * FROM users WHERE id = ?').get(id));
   },
 
   /**
-   * Create a user. The caller passes an ALREADY-HASHED password — this store
-   * never sees a plaintext one, which keeps hashing in exactly one place
-   * (authService) and makes it impossible to store a plaintext by mistake.
+   * Create a user. Caller passes an ALREADY-HASHED password, so this store
+   * never sees plaintext. The UNIQUE constraint on email_lower is the
+   * authoritative duplicate guard — a race that slips past the app-level check
+   * still cannot create two accounts for one email.
    */
   create({ name, email, passwordHash }) {
-    if (idByEmail.has(key(email))) {
+    const emailLower = String(email).trim().toLowerCase();
+    if (this.findByEmail(emailLower)) {
       throw new Error('A user with that email already exists.');
     }
-    const now = new Date().toISOString();
     const user = {
-      id: randomUUID(),
-      name: name.trim(),
-      email: email.trim(),
-      passwordHash,
-      createdAt: now,
-      // Onboarding + settings live on the user record. Non-sensitive
-      // preferences only; never anything secret.
-      preferences: {
-        onboarded: false,
-        interests: [],          // from onboarding step 1
-        responseStyle: null,    // 'quick' | 'proper' | 'examples' | 'explore'
-        reducedMotion: false,
-      },
+      id: randomUUID(), name: name.trim(), email: email.trim(),
+      passwordHash, createdAt: new Date().toISOString(), preferences: { ...DEFAULT_PREFS },
     };
-    usersById.set(user.id, user);
-    idByEmail.set(key(email), user.id);
+    getDb().prepare(
+      `INSERT INTO users (id, name, email, email_lower, password_hash, preferences, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(user.id, user.name, user.email, emailLower, passwordHash,
+      JSON.stringify(user.preferences), user.createdAt);
     return user;
   },
 
-  /** Update mutable profile fields (name only for now). Email is identity. */
   updateProfile(id, { name }) {
-    const user = usersById.get(id);
-    if (!user) return null;
-    if (typeof name === 'string' && name.trim()) user.name = name.trim();
-    return user;
+    if (typeof name === 'string' && name.trim()) {
+      getDb().prepare('UPDATE users SET name = ? WHERE id = ?').run(name.trim(), id);
+    }
+    return this.findById(id);
   },
 
-  /** Merge preference patch. Only known keys are accepted. */
   setPreferences(id, patch) {
-    const user = usersById.get(id);
+    const user = this.findById(id);
     if (!user) return null;
     const allowed = ['onboarded', 'interests', 'responseStyle', 'reducedMotion'];
-    for (const key of allowed) {
-      if (key in patch) user.preferences[key] = patch[key];
-    }
-    return user.preferences;
+    const next = { ...user.preferences };
+    for (const key of allowed) if (key in patch) next[key] = patch[key];
+    getDb().prepare('UPDATE users SET preferences = ? WHERE id = ?').run(JSON.stringify(next), id);
+    return next;
   },
 
-  /** Test/dev helper. */
-  _clear() { usersById.clear(); idByEmail.clear(); },
+  /**
+   * Delete a user and everything they own. The schema's ON DELETE CASCADE means
+   * their sessions, conversations, messages and saved items go with them in one
+   * statement — no orphans, no manual cleanup (MP06 §68).
+   */
+  delete(id) {
+    const result = getDb().prepare('DELETE FROM users WHERE id = ?').run(id);
+    return result.changes > 0;
+  },
+
+  /** Test helper: cascades to every owned row. */
+  _clear() { getDb().prepare('DELETE FROM users').run(); },
 };
 
 /**
- * Strip a user record to what is safe to send to the browser. The password
- * hash MUST never leave the server, so every path that returns a user goes
- * through this — there is no way to serialise a raw record by accident.
+ * Strip a user to what is safe to send to the browser — never the password
+ * hash. Every path that returns a user goes through this.
  */
 export function toPublicUser(user) {
   if (!user) return null;
   return {
     id: user.id, name: user.name, email: user.email, createdAt: user.createdAt,
-    preferences: user.preferences ?? { onboarded: false, interests: [], responseStyle: null, reducedMotion: false },
+    preferences: user.preferences ?? { ...DEFAULT_PREFS },
   };
 }

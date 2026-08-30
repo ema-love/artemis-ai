@@ -1,55 +1,56 @@
 /**
- * Saved items — a user's personal collection.
+ * Saved items — SQLite-backed (Phase 08). Interface unchanged.
  *
- * ┌──────────────────────────────────────────────────────────────────────────┐
- * │  DEMO IMPLEMENTATION — in-memory, lost on restart. Phase 08's persistence │
- * │  swaps the body; the interface stays.                                     │
- * └──────────────────────────────────────────────────────────────────────────┘
- *
- * Every item is scoped to a userId. Nothing here trusts a client-supplied id —
- * the routes pass the authenticated user's id, and cross-user access is
- * structurally impossible because the map is keyed by owner.
- *
- * An item is a small reference to something worth keeping (a field note, a
- * district, a piece of security advice), not a copy of a whole conversation.
+ * A user's collection now persists. Scoping is enforced by the user_id column
+ * on every query, and idempotent saves are enforced by the UNIQUE(user_id,
+ * type, ref) constraint in the schema — saving the same thing twice is a no-op
+ * at the database level, not just in application code.
  */
 
 import { randomUUID } from 'node:crypto';
+import { getDb } from '../db/db.js';
 
-/** userId -> Map(itemId -> item) */
-const byUser = new Map();
-
-const bucket = (userId) => {
-  if (!byUser.has(userId)) byUser.set(userId, new Map());
-  return byUser.get(userId);
-};
+function hydrate(row) {
+  return {
+    id: row.id, type: row.type, ref: row.ref, title: row.title,
+    summary: row.summary, meta: safeParse(row.meta), savedAt: row.saved_at,
+  };
+}
 
 export const savedStore = {
   list(userId) {
-    return [...bucket(userId).values()].sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1));
+    return getDb().prepare('SELECT * FROM saved_items WHERE user_id = ? ORDER BY saved_at DESC')
+      .all(userId).map(hydrate);
   },
 
-  /**
-   * Save an item. `ref` identifies what is being saved so a duplicate save is
-   * idempotent (saving the same field note twice keeps one entry).
-   */
-  add(userId, { type, ref, title, summary, meta = {} }) {
-    const items = bucket(userId);
-    const existing = [...items.values()].find((i) => i.type === type && i.ref === ref);
-    if (existing) return existing;
+  add(userId, { type, ref, title, summary = null, meta = {} }) {
+    const db = getDb();
+    const existing = db.prepare('SELECT * FROM saved_items WHERE user_id = ? AND type = ? AND ref = ?')
+      .get(userId, type, ref);
+    if (existing) return hydrate(existing);   // idempotent
+
     const item = {
-      id: randomUUID(), type, ref, title, summary, meta,
-      savedAt: new Date().toISOString(),
+      id: randomUUID(), type, ref, title, summary, meta, savedAt: new Date().toISOString(),
     };
-    items.set(item.id, item);
+    db.prepare(
+      'INSERT INTO saved_items (id, user_id, type, ref, title, summary, meta, saved_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    ).run(item.id, userId, type, ref, title, summary, JSON.stringify(meta), item.savedAt);
     return item;
   },
 
   remove(userId, itemId) {
-    return bucket(userId).delete(itemId);
+    // Scoped by userId so one user can never delete another's item by id.
+    return getDb().prepare('DELETE FROM saved_items WHERE id = ? AND user_id = ?')
+      .run(itemId, userId).changes > 0;
   },
 
-  count(userId) { return bucket(userId).size; },
+  count(userId) {
+    return getDb().prepare('SELECT COUNT(*) AS n FROM saved_items WHERE user_id = ?').get(userId).n;
+  },
 
-  _clear() { byUser.clear(); },
+  _clear() { getDb().prepare('DELETE FROM saved_items').run(); },
 };
+
+function safeParse(json) {
+  try { return JSON.parse(json); } catch { return {}; }
+}

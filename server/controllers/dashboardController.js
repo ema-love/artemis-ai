@@ -11,6 +11,8 @@
 import { conversationStore } from '../services/conversationStore.js';
 import { savedStore } from '../services/savedStore.js';
 import { userStore, toPublicUser } from '../services/userStore.js';
+import { sessionStore } from '../services/sessionStore.js';
+import { clearSessionCookie } from '../middleware/cookies.js';
 import { assess, questionnaire } from '../services/securityHealthService.js';
 import { notFound, badRequest } from '../lib/AppError.js';
 
@@ -117,4 +119,25 @@ export function postSecurityCheck(req, res, next) {
   const answers = req.body?.answers;
   if (answers && typeof answers !== 'object') return next(badRequest('Answers must be an object.'));
   res.json({ result: assess(answers ?? {}) });
+}
+
+/* -- Destructive account actions (now that data is durable, MP06 §49, §68) -- */
+
+/** Delete every conversation the user owns. Confirmed on the client first. */
+export function clearConversations(req, res) {
+  const removed = conversationStore.clearForUser(req.user.id);
+  res.json({ ok: true, removed });
+}
+
+/**
+ * Delete the account and everything it owns. The schema cascades sessions,
+ * conversations, messages and saved items; we also revoke sessions explicitly
+ * and clear the cookie so the current browser is signed out immediately.
+ */
+export function deleteAccount(req, res) {
+  const userId = req.user.id;
+  sessionStore.destroyAllForUser(userId);
+  userStore.delete(userId);
+  clearSessionCookie(res);
+  res.json({ ok: true });
 }

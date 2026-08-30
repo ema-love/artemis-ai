@@ -1,6 +1,6 @@
 {
   "name": "artemis-ai",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "private": true,
   "description": "An intelligence system for the connected world: cyber awareness, everyday digital safety, and a field guide to the science and technology of Lagos.",
   "type": "module",
@@ -8,10 +8,10 @@
     "node": ">=20.6.0"
   },
   "scripts": {
-    "start": "node server/server.js",
-    "dev": "node --env-file-if-exists=.env --watch server/server.js",
-    "test": "node --test",
-    "test:watch": "node --test --watch"
+    "start": "node --disable-warning=ExperimentalWarning server/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env --watch server/server.js",
+    "test": "DATABASE_PATH=:memory: node --disable-warning=ExperimentalWarning --test",
+    "test:watch": "DATABASE_PATH=:memory: node --disable-warning=ExperimentalWarning --test --watch"
   },
   "dependencies": {
     "@google/genai": "^2.19.0",

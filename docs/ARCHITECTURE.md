@@ -80,6 +80,28 @@ module, never a runtime that ships before the landing page can paint.
 - **Rate limits** are per-concern (chat/auth/general) so the expensive endpoint
   is strictest. Numbers live in one file and key by user once accounts exist.
 
+## 3b. Persistence
+
+Phase 08 replaced the four in-memory stores with SQLite (Node's built-in
+`node:sqlite` — zero dependencies), and **not a single caller changed**. That
+is the store seam paying off exactly as designed: authService, the orchestrator
+and the dashboard controllers call the same method names; only the bodies moved
+from a `Map` to SQL rows.
+
+- **One file, real SQL.** `server/db/db.js` opens the connection and applies the
+  schema idempotently at boot. The ownership graph is expressed in the schema
+  itself — `ON DELETE CASCADE` from users → sessions/conversations/saved, and
+  conversations → messages — so a deleted account leaves no orphans and
+  cross-user access has no path.
+- **Every query is parameterized** and scoped by `user_id`; idempotent saves and
+  unique emails are enforced by database constraints, not just application code.
+- **Durable, proven.** A session, a saved item and an account all survive a
+  real process restart (tested against a temp-file database, not just in
+  memory). Account deletion and clear-history are now real, closing the honesty
+  gap the settings page previously flagged.
+- **Swap-ready.** Moving to Postgres later touches `db.js` and the stores, never
+  a caller — the same boundary that made this phase a body-swap.
+
 ## 4. The agent system
 
 Three specialists, one Artemis. Split into halves:
@@ -162,7 +184,7 @@ A feature is "done" only when it is real. Until then it says what it is.
 | 04 Dashboard | `src/pages/dashboard/`, the router's dashboard routes | the landing page, the server |
 | 05 Orchestration ✓ | `orchestrator.js`, router/gate/tools/review | the HTTP layer (agentService seam unchanged) |
 | 05b Streaming | `routes/chat.js`, the chat controller, the chat component | the service (already streams), the client state (already models it) |
-| 08 Persistence | `conversationStore.js`, `discoveryService.js` | every caller of them |
+| 08 Persistence ✓ | `server/db/*`, the four stores | every caller of them — the seam held |
 | 07 Maps | `mapService.js` + a provider | every caller of it |
 
 If a phase needs to touch more than its column, a seam is in the wrong place.

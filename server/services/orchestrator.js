@@ -64,8 +64,13 @@ export const orchestrator = {
 
     // 4 · Conversation lifecycle. Log with the REDACTED message only.
     let conversation = conversationId ? conversationStore.get(conversationId) : null;
-    if (!conversation) conversation = conversationStore.create({ userId: user?.id ?? null, agent: agentId });
-    else conversation.agent = agentId;
+    if (!conversation) {
+      conversation = conversationStore.create({ userId: user?.id ?? null, agent: agentId });
+    } else if (conversation.agent !== agentId) {
+      // The user switched lenses mid-conversation; persist it (the store no
+      // longer returns a live object to mutate).
+      conversationStore.setAgent(conversation.id, agentId);
+    }
     conversationStore.addMessage(conversation.id, { role: 'user', content: text });
 
     logger.debug('Orchestrating', {

@@ -3,7 +3,7 @@
 An intelligence system for the connected world: cyber awareness, everyday
 digital safety, and a field guide to the science and technology of Lagos.
 
-> **Status — Phase 07 (the knowledge base).**
+> **Status — Phase 08 (persistence).**
 > Artemis now routes each message through a real pipeline — intent routing, a
 > safety gate, controlled tools, the model, and a response review — behind the
 > same chat API. Authentication (scrypt + HTTP-only sessions), the design
@@ -45,7 +45,9 @@ npm run dev                   # http://localhost:3000
 ```
 
 `npm run dev` uses Node's built-in `--watch` and `--env-file-if-exists`, so
-there is no nodemon and no dotenv to install. For production:
+there is no nodemon and no dotenv to install. Data persists to a SQLite file
+(`data/artemis.db`) created automatically on first run — accounts,
+conversations and saved items now survive a restart. For production:
 
 ```bash
 npm start
@@ -386,7 +388,7 @@ passing suite does not claim the model itself was tested.
 | 05 | Agent orchestration, tools, safety pipeline | **complete** |
 | 06 | Specialist agent depth | in place; extends later |
 | 07 | Field Guide knowledge base (curated, sourced) | **complete** — maps/live search deferred |
-| 08 | Persistence (database) | not started |
+| 08 | Persistence (SQLite, durable) | **complete** |
 | 09 | Security hardening + production config | foundations in place |
 | 10 | Testing + deployment | foundations in place |
 
@@ -395,8 +397,7 @@ passing suite does not claim the model itself was tested.
 | Thing | Status | Told to the user? |
 |---|---|---|
 | `src/js/auth.js` | **Real** — calls the backend; sessions in HTTP-only cookies | — (this is real now) |
-| `userStore` / `sessionStore` | In-memory; users and sessions lost on restart | Yes — file headers; "demo accounts" note on the forms |
-| `conversationStore` | In-memory; lost on restart | Yes — file header |
+| user / session / conversation / saved stores | **Real — SQLite, durable across restarts** | — (persistence is real now) |
 | `mapService` | Not implemented; only real-coordinate maths works | Yes — throws with an explanation |
 | Radar readouts | Illustrative | Yes — labelled on the page |
 | Lagos map geometry | Abstract diagram, not to scale | Yes — labelled; coordinates are real |

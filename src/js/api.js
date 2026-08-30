@@ -154,6 +154,8 @@ export const api = {
   listConversations: () => request('/conversations'),
   getConversation:   (id) => request(`/conversations/${encodeURIComponent(id)}`),
   deleteConversation:(id) => request(`/conversations/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  clearConversations: () => request('/conversations', { method: 'DELETE' }),
+  deleteAccount: () => request('/account', { method: 'DELETE' }),
 
   listSaved:  () => request('/saved'),
   addSaved:   (item) => request('/saved', { method: 'POST', body: item }),
